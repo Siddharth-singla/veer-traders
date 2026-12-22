@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'"
+  /><title>Veer Traders · Catalogue editor</title>
+  <style>
+    body {
+      max-width: 720px;
+      margin: 3rem auto;
+      padding: 0 18px;
+      font: 16px/1.5 system-ui;
+      color: #173e36;
+      background: #fafaf5;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin: 12px 0;
+    }
+    input:not([type="checkbox"]),
+    textarea,
+    select,
+    button {
+      display: block;
+      width: 100%;
+      font: inherit;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #687977;
+      box-sizing: border-box;
+    }
+    button {
+      cursor: pointer;
+      background: #123e35;
+      color: white;
+      margin: 14px 0;
+    }
+    section {
+      border-top: 1px solid #bcc8bf;
+      margin-top: 24px;
+    }
+  </style>
+  <h1>Veer Traders · Catalogue editor</h1>
+  <p>
+    Open your latest products.json before adding models. A download replaces the
+    entire catalogue when imported. Edits stay on this device. Save each row
+    before downloading. Keep a separate backup.
+  </p>
+  <label>Open JSON file<input id="source" type="file" accept=".json" /></label>
+  <label>Choose a row<select id="rows"></select></label>
+  <form id="editor"></form>
+  <section>
+    <p role="status" id="status"></p>
+    <button id="download" disabled>Download updated catalogue</button>
+  </section>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let data = [];
+    const fields = {
+      slug: "Permanent URL name (lowercase letters, numbers and hyphens)",
+      category: "Category",
+      brand: "Brand",
+      name: "Model name",
+      checked: "Date checked",
+      price: "Price in rupees",
+      availability: "Availability",
+      specs: "Specifications, one per line",
+      photo: "Approved WebP filename",
+      offer: "Offer and conditions",
+      until: "Offer end date",
+      verified:
+        "Approved for public display, including image rights and prices",
+    };
+    for (const [k, v] of Object.entries(fields)) {
+      const choices =
+        k === "category"
+          ? [
+              "",
+              "air-conditioners",
+              "refrigerators",
+              "washing-machines",
+              "fans",
+              "televisions",
+              "geysers",
+              "led-lights",
+              "irons",
+              "speakers",
+              "hair-dryers",
+              "decorative-lights",
+              "motors",
+              "trimmers",
+            ]
+          : k === "availability"
+            ? ["", "In stock", "Out of stock"]
+            : null;
+      const l = document.createElement("label"),
+        i = document.createElement(
+          choices ? "select" : k === "specs" ? "textarea" : "input",
+        );
+      i.id = k;
+      l.textContent = v;
+      if (choices) choices.forEach((x) => i.add(new Option(x, x)));
+      else if (k !== "specs")
+        i.type =
+          k === "verified"
+            ? "checkbox"
+            : k === "price"
+              ? "number"
+              : ["until", "checked"].includes(k)
+                ? "date"
+                : "text";
+      if (k === "price") {
+        i.step = "0.01";
+        i.min = "0.01";
+      }
+      if (k === "slug") i.pattern = "[a-z0-9]+(-[a-z0-9]+)*";
+      i.required = ["slug", "category", "name", "checked", "brand"].includes(k);
+      l.append(i);
+      $("editor").append(l);
+    }
+    const save = document.createElement("button");
+    save.textContent = "Save row locally";
+    $("editor").append(save);
+    function refresh() {
+      $("rows").replaceChildren(new Option("Add a model", ""));
+      data.forEach((p, i) =>
+        $("rows").add(new Option((p.verified ? "" : "Draft · ") + p.slug, i)),
+      );
+      $("editor").reset();
+      $("download").disabled = !data.length;
+      $("status").textContent = data.length + " rows in memory";
+    }
+    $("source").onchange = async () => {
+      try {
+        const d = JSON.parse(await $("source").files[0].text());
+        if (!Array.isArray(d) || !d.every((r) => typeof r?.slug === "string"))
+          throw Error();
+        data = d;
+        refresh();
+      } catch {
+        $("status").textContent = "Invalid file. Reopen a product JSON export.";
+      }
+    };
+    $("rows").onchange = () => {
+      const p = data[$("rows").value] || {};
+      for (const k in fields) {
+        if (k === "verified") $(k).checked = p[k] === true;
+        else $(k).value = Array.isArray(p[k]) ? p[k].join("\n") : (p[k] ?? "");
+      }
+    };
+    $("editor").onsubmit = (e) => {
+      e.preventDefault();
+      const row = { verified: $("verified").checked };
+      for (const k in fields) {
+        const v = $(k).value.trim();
+        if (k !== "verified" && v)
+          row[k] =
+            k === "specs"
+              ? v.split("\n").filter(Boolean)
+              : k === "price"
+                ? Number(v)
+                : v;
+      }
+      const idx = $("rows").value || String(data.length);
+      if (
+        data.some((p, i) => String(i) !== idx && p.slug === row.slug) ||
+        (row.offer && !row.until)
+      ) {
+        $("status").textContent = "Use a unique URL name and date any offer.";
+        return;
+      }
+      data[idx] = row;
+      refresh();
+    };
+    $("download").onclick = () => {
+      const link = document.createElement("a");
+      link.download = "updated.json";
+      link.href = URL.createObjectURL(
+        new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
+      );
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+    };
+    refresh();
+  </script>
+</html>

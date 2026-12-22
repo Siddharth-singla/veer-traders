@@ -1,0 +1,26 @@
+{
+  "en": {
+    "home": "Home",
+    "products": "Products",
+    "brands": "Brands",
+    "contact": "Contact",
+    "clearFilter": "Clear Filter",
+    "noProductsFound": "No products found for the selected filters."
+  },
+  "hi": {
+    "home": "होम",
+    "products": "उत्पाद",
+    "brands": "ब्रांड्स",
+    "contact": "संपर्क",
+    "clearFilter": "फ़िल्टर साफ़ करें",
+    "noProductsFound": "चयनित फ़िल्टर के लिए कोई उत्पाद नहीं मिला।"
+  },
+  "pa": {
+    "home": "ਘਰ",
+    "products": "ਉਤਪਾਦ",
+    "brands": "ਬ੍ਰਾਂਡਸ",
+    "contact": "ਸੰਪਰਕ",
+    "clearFilter": "ਫਿਲਟਰ ਸਾਫ਼ ਕਰੋ",
+    "noProductsFound": "ਚੁਣੇ ਗਏ ਫਿਲਟਰਾਂ ਲਈ ਕੋਈ ਉਤਪਾਦ ਨਹੀਂ ਮਿਲਿਆ।"
+  }
+}

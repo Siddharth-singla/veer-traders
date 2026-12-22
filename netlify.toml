@@ -1,0 +1,36 @@
+[build]
+  command = "node tests/release.cjs && npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "24"
+  NEXT_TELEMETRY_DISABLED = "1"
+  CONTACT_ENABLED = "yes"
+  VEER_STORAGE = "supabase"
+  SITE_URL = "https://veer-traders-morinda.netlify.app"
+
+[[headers]]
+  for = "/owner*"
+  [headers.values]
+    Cache-Control = "private, no-store"
+    X-Robots-Tag = "noindex"
+
+[[headers]]
+  for = "/api/*"
+  [headers.values]
+    Cache-Control = "private, no-store"
+
+[[headers]]
+  for = "/_next/static/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*.webp"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+
+[[headers]]
+  for = "/veer-traders.png"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
