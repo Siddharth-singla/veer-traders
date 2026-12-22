@@ -24,6 +24,7 @@ const mail = {
       sendMail: async (m) => {
         calls.push(m);
         if (!mailOK) throw Error("simulated");
+        return { accepted: [m.to.address] };
       },
     };
   },
@@ -117,11 +118,27 @@ async function submit(fields = {}, site = origin) {
     200,
   );
   assert.equal(calls[1].city, "Sample");
-  assert.equal(calls[2].to, env.TO_EMAILS);
-  assert(!JSON.stringify(calls[2]).includes("Dry run only"));
+  assert.equal(calls[2].to.address, env.TO_EMAILS);
+  for (const part of [
+    "Dry run only",
+    "9000000000",
+    "test@example.invalid",
+    "City: Sample",
+    "Name: Sample",
+  ])
+    assert(calls[2].text.includes(part));
+  assert(!calls[2].html);
+  assert(!calls[2].cc && !calls[2].bcc);
   mailOK = false;
-  assert.equal((await submit()).status, 200);
+  const failed = await submit();
+  assert.equal(failed.status, 200);
+  assert.deepEqual(await failed.json(), { success: true, notified: false });
   assert.equal(calls.length, 5);
+  mailOK = true;
+  assert.equal((await (await submit()).json()).notified, true);
+  env.TO_EMAILS = "one@example.invalid,two@example.invalid";
+  assert.equal((await (await submit()).json()).notified, false);
+  assert.equal(calls.length, 8);
   console.log(
     "Mock checks passed. Stored callback success does not prove email delivery. No messages sent.",
   );

@@ -1,4 +1,4 @@
-import {contactEnabled} from "@/lib/callback";
+import { contactEnabled } from "@/lib/callback";
 import { rpc } from "@/lib/remote";
 import { z } from "zod";
 import nodemailer from "nodemailer";
@@ -44,22 +44,26 @@ export async function POST(req: Request) {
     if (!result.success) return error(400);
     const saved = await rpc<boolean>("contact", result.data);
     if (saved !== true) return error(saved === false ? 429 : 503);
+    let notified = false;
     if (
       e.STAFF_NOTIFY === "yes" &&
       e.SMTP_HOST &&
       e.SMTP_USER &&
       e.SMTP_PASS &&
       e.FROM_EMAIL &&
-      e.TO_EMAILS
+      e.TO_EMAILS &&
+      z.email().safeParse(e.TO_EMAILS).success
     ) {
       try {
-        await nodemailer
+        const { name, phone, email, city, message } = result.data;
+        const receipt = await nodemailer
           .createTransport({
             host: e.SMTP_HOST,
             port: Number(e.SMTP_PORT) || 465,
             secure: true,
             auth: { user: e.SMTP_USER, pass: e.SMTP_PASS },
-            connectionTimeout: 4000,
+            connectionTimeout: 7000,
+            greetingTimeout: 5000,
             socketTimeout: 5000,
           })
           .sendMail({
@@ -67,15 +71,28 @@ export async function POST(req: Request) {
               name: e.FROM_NAME || "Veer Traders",
               address: e.FROM_EMAIL,
             },
-            to: e.TO_EMAILS,
-            subject: "New callback request",
-            text: "Review the enquiry in your Veer Traders owner dashboard.",
+            to: { name: "Veer Traders", address: e.TO_EMAILS },
+            subject: "Veer Traders | Website callback request",
+            text: [
+              "A visitor requested a call from Veer Traders.",
+              "",
+              "Name: " + name,
+              "Phone: +91 " + phone,
+              email && "Email: " + email,
+              city && "City: " + city,
+              "",
+              "Customer message",
+              message,
+            ]
+              .filter((line) => line !== undefined)
+              .join("\n"),
           });
+        notified = receipt.accepted.length === 1;
       } catch {
         console.warn("Staff notification unavailable");
       }
     }
-    return Response.json({ success: true });
+    return Response.json({ success: true, notified });
   } catch (err) {
     return error(err instanceof SyntaxError ? 400 : 503);
   }

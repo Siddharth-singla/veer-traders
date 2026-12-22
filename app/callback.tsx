@@ -51,8 +51,8 @@ export default function Callback() {
         <textarea name="message" required maxLength={800} />
       </label>
       <label>
-        <input required type="checkbox" name="consent" /> Veer Traders may store
-        these details and call me about this enquiry.
+        <input required type="checkbox" name="consent" /> Veer Traders may save
+        my details, email them to the shop and call me about this enquiry.
       </label>
       <button className="primary" disabled={status === "Saving…"}>
         Request a call
