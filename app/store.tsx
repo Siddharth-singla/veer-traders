@@ -46,13 +46,18 @@ type Data = {
   lang: Locale;
 };
 type Query = { q: string; query: (v: string) => void };
+function replaceShopUrl(url: URL) {
+  window.history.replaceState(null, "", url);
+  // The Worker router subscribes to shop:push since replaceState emits no popstate.
+  window.dispatchEvent(new Event("shop:push"));
+}
 function useBrand(brands: string[]) {
   const selected = useSearchParams().get("brand") || "";
   const choose = (brand: string) => {
     const url = new URL(window.location.href);
     if (brand) url.searchParams.set("brand", brand);
     else url.searchParams.delete("brand");
-    window.history.replaceState(null, "", url);
+    replaceShopUrl(url);
   };
   return [brands.includes(selected) ? selected : "", choose] as const;
 }
@@ -465,7 +470,7 @@ function Detail({
               unoptimized={!p?.photo || image.startsWith("/api/")}
             />
           ) : (
-            <Appliance slug={c.slug} />
+            <Appliance slug={c.slug} icon={c.icon} />
           )}
         </figure>
         <div>
@@ -657,7 +662,7 @@ function View({ path, form, entries, offline, room, ...data }: StoreProps) {
     if (params.has("q")) {
       const url = new URL(window.location.href);
       url.searchParams.delete("q");
-      window.history.replaceState(null, "", url);
+      replaceShopUrl(url);
     }
   };
   const slug = path.split("/")[1],

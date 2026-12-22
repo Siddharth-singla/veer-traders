@@ -25,7 +25,6 @@ async function request<T>(
       apikey: publishable,
       "x-veer-key": key,
       "content-type": "application/json",
-      connection: "close",
     },
     body: JSON.stringify({ op, args }),
     signal: AbortSignal.timeout(timeout),
@@ -56,6 +55,7 @@ export function invalidateStore() {
 }
 export async function loadStore(): Promise<State | null> {
   if (snapshot && snapshot.until > Date.now()) return snapshot.state;
+  if (process.env.EDGE_WORKER) return rpc<State>("catalogue").catch(() => null);
   if (inflight) return inflight;
   const read = rpc<State>("catalogue")
     .then((value) => {

@@ -1,8 +1,12 @@
-// Read-only checks on the approved Netlify site. No credentials or login attempts.
+// Read-only checks on the shop sites. No credentials or login attempts.
 const assert = require("node:assert/strict"),
   { chromium } = require("playwright-core");
 const host = process.argv[2];
-assert(/^https:\/\/(review--)?veer-traders-morinda\.netlify\.app$/.test(host));
+assert(
+  host === "https://veer-traders-review.veer-traders.workers.dev" ||
+    host === "https://veer-traders-morinda.veer-traders.workers.dev" ||
+    /^https:\/\/(review--)?veer-traders-morinda\.netlify\.app$/.test(host),
+);
 (async () => {
   const browser = await chromium.launch({ channel: "chrome" });
   try {
@@ -41,7 +45,9 @@ assert(/^https:\/\/(review--)?veer-traders-morinda\.netlify\.app$/.test(host));
       if (path === "/sitemap.xml") {
         assert(
           (await r.text()).includes(
-            "https://veer-traders-morinda.netlify.app/products",
+            (host.endsWith(".workers.dev")
+              ? host
+              : "https://veer-traders-morinda.netlify.app") + "/products",
           ),
         );
         continue;
@@ -62,7 +68,8 @@ assert(/^https:\/\/(review--)?veer-traders-morinda\.netlify\.app$/.test(host));
           "Hero photo failed",
         );
       }
-      if(path==="/contact")assert.equal(await p.locator("form.callback [name=city]").count(),1);
+      if (path === "/contact")
+        assert.equal(await p.locator("form.callback [name=city]").count(), 1);
       if (path === "/brands")
         assert((await p.locator(".chips button").count()) > 0);
       if (path === "/sign-in")

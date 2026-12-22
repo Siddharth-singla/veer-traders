@@ -85,9 +85,10 @@ export function ShopNavigation({
     start(() => {
       // These public pages share one catalogue snapshot and one Next.js route.
       // Keep full links for direct visits, modified clicks and partial catalogues.
-      if (complete && storeMetadata(url.pathname.slice(1), data))
+      if (complete && storeMetadata(url.pathname.slice(1), data)) {
         window.history.pushState(null, "", url);
-      else router.push(href);
+        window.dispatchEvent(new Event("shop:push"));
+      } else router.push(href);
     });
   };
   useLayoutEffect(() => {

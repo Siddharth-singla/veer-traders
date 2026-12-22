@@ -1,7 +1,7 @@
 import { contactEnabled } from "@/lib/callback";
 import { rpc } from "@/lib/remote";
 import { z } from "zod";
-import nodemailer from "nodemailer";
+import { staffTransport } from "@/lib/staff-mail";
 const fields = z.strictObject({
   name: z.string().trim().min(1).max(80),
   phone: z.string().regex(/^[6-9]\d{9}$/),
@@ -56,40 +56,45 @@ export async function POST(req: Request) {
     ) {
       try {
         const { name, phone, email, city, message } = result.data;
-        const receipt = await nodemailer
-          .createTransport({
-            host: e.SMTP_HOST,
-            port: Number(e.SMTP_PORT) || 465,
-            secure: true,
-            auth: { user: e.SMTP_USER, pass: e.SMTP_PASS },
-            connectionTimeout: 7000,
-            greetingTimeout: 5000,
-            socketTimeout: 5000,
-          })
-          .sendMail({
-            from: {
-              name: e.FROM_NAME || "Veer Traders",
-              address: e.FROM_EMAIL,
-            },
-            to: { name: "Veer Traders", address: e.TO_EMAILS },
-            subject: "Veer Traders | Website callback request",
-            text: [
-              "A visitor requested a call from Veer Traders.",
-              "",
-              "Name: " + name,
-              "Phone: +91 " + phone,
-              email && "Email: " + email,
-              city && "City: " + city,
-              "",
-              "Customer message",
-              message,
-            ]
-              .filter((line) => line !== undefined)
-              .join("\n"),
-          });
+        const receipt = await staffTransport().sendMail({
+          from: {
+            name: e.FROM_NAME || "Veer Traders",
+            address: e.FROM_EMAIL,
+          },
+          to: { name: "Veer Traders", address: e.TO_EMAILS },
+          subject: "Veer Traders | Website callback request",
+          text: [
+            "A visitor requested a call from Veer Traders.",
+            "",
+            "Name: " + name,
+            "Phone: +91 " + phone,
+            email && "Email: " + email,
+            city && "City: " + city,
+            "",
+            "Customer message",
+            message,
+          ]
+            .filter((line) => line !== undefined)
+            .join("\n"),
+        });
         notified = receipt.accepted.length === 1;
-      } catch {
-        console.warn("Staff notification unavailable");
+      } catch (failure) {
+        const code = (failure as { code?: string } | null)?.code;
+        console.warn(
+          "Staff notification unavailable",
+          code &&
+            [
+              "EAUTH",
+              "ESOCKET",
+              "EDNS",
+              "ETIMEDOUT",
+              "ECONNECTION",
+              "EENVELOPE",
+              "EMESSAGE",
+            ].includes(code)
+            ? code
+            : "SMTP_ERROR",
+        );
       }
     }
     return Response.json({ success: true, notified });

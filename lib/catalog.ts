@@ -3,6 +3,7 @@ import data from "../products.json";
 export type Product = {
   slug: string;
   category: string;
+  icon?: string;
   name: string;
   brand: string;
   verified: boolean;

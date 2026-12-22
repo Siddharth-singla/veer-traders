@@ -17,7 +17,7 @@ export type Item = Omit<Product, "brand" | "verified"> & {
   description: string;
 };
 export type State = {
-  custom?: { slug: string; name: string; group: string }[];
+  custom?: { slug: string; name: string; group: string; icon?: string }[];
   brands: Brand[];
   items: Item[];
   version: number;

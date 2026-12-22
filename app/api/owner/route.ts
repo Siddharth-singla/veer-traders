@@ -1,7 +1,7 @@
 import { cloud, validSession, rpc, invalidateStore } from "@/lib/remote";
 import type { State } from "@/lib/owner";
 import { NextResponse } from "next/server";
-import { randomUUID } from "node:crypto";
+
 import {
   credential,
   needsPassword,
@@ -9,8 +9,7 @@ import {
   matches,
 } from "@/lib/password";
 import sharp from "sharp";
-import { z } from "zod";
-import { groups } from "@/lib/shop";
+
 import {
   configured,
   database,
@@ -21,182 +20,9 @@ import {
   cookieName,
 } from "@/lib/owner";
 import { digest, token } from "@/lib/vault.mjs";
-const input = z.string().trim().min(1).max(100);
-const common = {
-  version: z.number().int().positive(),
-  id: z.uuid().optional(),
-};
-const action = z.discriminatedUnion("action", [
-  z.strictObject({
-    action: z.literal("deleteEnquiry"),
-    id: z.int().positive(),
-  }),
-  z.strictObject({ action: z.literal("login"), key: z.string().max(150) }),
-  z.strictObject({
-    action: z.literal("password"),
-    password: z.string().min(15).max(150),
-  }),
-  z.strictObject({ action: z.literal("logout") }),
-  z.strictObject({
-    ...common,
-    id: z.uuid(),
-    action: z.literal("delete"),
-    kind: z.enum(["brand", "product"]),
-  }),
-  z.strictObject({
-    ...common,
-    action: z.literal("brand"),
-    name: input,
-    visible: z.boolean(),
-    categories: z.array(z.string().max(100)).max(200),
-    additions: z
-      .array(
-        z.strictObject({
-          name: z
-            .string()
-            .trim()
-            .min(2)
-            .max(50)
-            .regex(/^[\p{L}\p{N}][\p{L}\p{M}\p{N} &()+.,/-]*$/u),
-          group: z.enum([...groups.map((c) => c.group), "Other"]),
-        }),
-      )
-      .max(20)
-      .default([]),
-  }),
-  z.strictObject({
-    ...common,
-    action: z.literal("product"),
-    brandId: z.uuid(),
-    name: input,
-    model: z.string().trim().max(80),
-    description: z.string().trim().max(1200),
-    category: z.string().max(100),
-    visible: z.boolean(),
-    price: z.number().positive().max(99999999).multipleOf(0.01).optional(),
-    confirmed: z.boolean(),
-    image: z.string().optional(),
-    rights: z.boolean(),
-    clear: z.boolean(),
-  }),
-]);
+import { action, change } from "@/lib/changes";
 const fail = (error: string, status = 400) =>
   NextResponse.json({ error }, { status });
-function change(
-  state: State,
-  a: Extract<z.infer<typeof action>, { version: number }>,
-  picture?: Buffer,
-) {
-  let imageId: string | undefined;
-  if (state.version !== a.version)
-    return fail(
-      "Another device changed the catalogue. Reload before editing.",
-      409,
-    );
-  const known = [...groups, ...(state.custom || [])];
-  const valid = new Set(known.map((c) => c.slug));
-  if (
-    (a.action === "brand" && a.categories.some((k) => !valid.has(k))) ||
-    (a.action === "product" && !valid.has(a.category))
-  )
-    return fail("Choose a saved category.");
-  const id = a.id || randomUUID();
-  const item = state.items.find((p) => p.id === id),
-    brand = state.brands.find((b) => b.id === id);
-  if (a.id && !(item || brand)) return fail("Record not found.", 404);
-  if (a.action === "delete") {
-    if (a.kind === "brand" && brand) {
-      if (state.items.some((p) => p.brandId === id))
-        return fail(
-          "Move or remove linked products first. Hiding keeps them.",
-          409,
-        );
-      state.brands = state.brands.filter((b) => b.id !== id);
-    } else if (a.kind === "product" && item) {
-      state.items = state.items.filter((p) => p.id !== id);
-      imageId = id;
-    } else return fail("Record not found.", 404);
-  } else if (a.action === "brand") {
-    if (item) return fail("Invalid brand.");
-    if (
-      state.brands.some(
-        (b) => b.id !== id && b.name.toLowerCase() === a.name.toLowerCase(),
-      )
-    )
-      return fail("That brand already exists.");
-    for (const entry of a.additions) {
-      const name = entry.name.normalize("NFKC").replace(/\s+/g, " ").trim();
-      const normal = (s: string) =>
-        s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, "");
-      if (known.some((c) => normal(c.name) === normal(name)))
-        return fail("This category already exists. Select it in the list.");
-      if (known.length >= 200) return fail("Category limit reached.");
-      const slug =
-        "cat-" +
-        (name
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, "-")
-          .replace(/^-|-$/g, "") || "item") +
-        "-" +
-        randomUUID().slice(0, 8);
-      const added = { name, group: entry.group, slug };
-      (state.custom ??= []).push(added);
-      known.push(added);
-      a.categories.push(slug);
-    }
-    const row = {
-      id,
-      name: a.name,
-      visible: a.visible,
-      categories: a.categories,
-    };
-    if (brand) Object.assign(brand, row);
-    else state.brands.push(row);
-  } else {
-    if (brand || !state.brands.some((b) => b.id === a.brandId))
-      return fail("Choose an existing brand.");
-    if (a.price !== undefined && !a.confirmed)
-      return fail("Confirm the price or leave it empty.");
-    if (
-      state.items.some(
-        (p) =>
-          p.id !== id &&
-          p.brandId === a.brandId &&
-          p.name.toLowerCase() === a.name.toLowerCase() &&
-          p.model.toLowerCase() === a.model.toLowerCase(),
-      )
-    )
-      return fail("This brand, product and model already exist.");
-    const slug =
-      item?.slug ||
-      (a.name
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "") || "product") +
-        "-" +
-        id.slice(0, 10);
-    const row = {
-      id,
-      slug,
-      brandId: a.brandId,
-      name: a.name,
-      category: a.category,
-      model: a.model,
-      description: a.description,
-      visible: a.visible,
-      price: a.price,
-      checked: new Date(Date.now() + 19800000).toISOString().slice(0, 10),
-      photo: picture ? "upload" : a.clear ? undefined : item?.photo,
-    };
-    if (picture) imageId = id;
-    else if (a.clear) imageId = id;
-    if (item) Object.assign(item, row);
-    else state.items.push(row);
-  }
-  state.version++;
-
-  return { imageId };
-}
 const limit = 4200000;
 export async function GET() {
   const hash = await session();
@@ -341,7 +167,7 @@ export async function POST(req: Request) {
       const state = await rpc<State | null>("owner", { session: hash });
       if (!state) return fail("Sign in again.", 401);
       const result = change(state, a, picture);
-      if (result instanceof NextResponse) return result;
+      if (result instanceof Response) return result;
       const saved = await rpc<boolean | null>("save", {
         session: hash,
         state,
@@ -359,7 +185,7 @@ export async function POST(req: Request) {
     }
     return database((db) => {
       db.exec("BEGIN IMMEDIATE");
-      const finish = (response: NextResponse) => {
+      const finish = (response: Response) => {
         db.exec("COMMIT");
         return response;
       };
@@ -397,7 +223,7 @@ export async function POST(req: Request) {
         }
         const state = read(db);
         const result = change(state, a, picture);
-        if (result instanceof NextResponse) return result;
+        if (result instanceof Response) return result;
         if (result.imageId) {
           if (picture)
             db.prepare("INSERT OR REPLACE INTO pictures VALUES(?,?)").run(

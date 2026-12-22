@@ -44,7 +44,8 @@ const context = {
           return true;
         },
       };
-    if (n === "nodemailer") return mail;
+    if (n === "@/lib/staff-mail")
+      return { staffTransport: () => mail.createTransport() };
     if (n === "zod") return require(n);
     throw Error(n);
   },

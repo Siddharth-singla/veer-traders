@@ -23,7 +23,9 @@ import type { Product } from "@/lib/catalog";
 import labels from "@/lib/labels.json";
 import { preference } from "./preferences";
 import Appliance from "./appliance";
-export type Category = (typeof import("@/lib/shop").groups)[number];
+export type Category = (typeof import("@/lib/shop").groups)[number] & {
+  icon?: string;
+};
 export type Locale = keyof typeof labels;
 export const local = (l: Locale, en: string, hi: string, pa: string) =>
   ({ en, hi, pa })[l];
@@ -474,7 +476,7 @@ export function Categories({
           prefetch={false}
           className="categoryCard"
         >
-          <Appliance slug={c.slug} />
+          <Appliance slug={c.slug} icon={c.icon} />
           <span>{categoryName(c, lang)}</span>
           <ArrowUpRight />
         </Link>
@@ -497,7 +499,7 @@ export function Models({ rows }: { rows: Product[] }) {
                 alt=""
               />
             ) : (
-              <Appliance slug={p.category} />
+              <Appliance slug={p.category} icon={p.icon} />
             )}
           </div>
           <small>{p.brand}</small>

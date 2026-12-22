@@ -31,3 +31,8 @@ next-env.d.ts
 *.db*
 
 .netlify/
+
+.wrangler/
+.dev.vars*
+dist-edge/
+supabase/.temp/

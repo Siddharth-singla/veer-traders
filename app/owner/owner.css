@@ -218,3 +218,22 @@
 .desk .inbox p:empty {
   margin: 0;
 }
+.desk .iconSample {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  background: #e5f0e9;
+  color: #143e34;
+  padding: 10px;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.desk .iconSample svg {
+  width: 96px;
+  height: 82px;
+  flex: none;
+}
+.desk .newCategory select {
+  min-height: 44px;
+  max-width: 100%;
+}

@@ -1,10 +1,19 @@
 import { useId } from "react";
-import { Zap } from "lucide-react";
-export default function Appliance({ slug }: { slug: string }) {
+import ExtraArt from "./extra-art";
+import { suggest } from "@/lib/illustrations";
+export default function Appliance({
+  slug,
+  icon,
+}: {
+  slug: string;
+  icon?: string;
+}) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
   const silver = "url(#s" + id + ")",
     glass = "url(#g" + id + ")",
-    Icon = Zap;
+    kind =
+      icon ||
+      (slug.startsWith("cat-") ? suggest(slug.slice(4, -9)).icon : slug);
   const art: Record<string, React.ReactNode> = {
     geysers: (
       <g>
@@ -236,6 +245,7 @@ export default function Appliance({ slug }: { slug: string }) {
   return (
     <svg
       className="appliance"
+      data-illustration={kind}
       aria-hidden="true"
       viewBox="0 0 192 164"
       fill="none"
@@ -264,17 +274,7 @@ export default function Appliance({ slug }: { slug: string }) {
         opacity=".1"
         stroke="none"
       />
-      {art[slug] || (
-        <Icon
-          x={39}
-          y={23}
-          width={114}
-          height={114}
-          strokeWidth={1}
-          fill={silver}
-          stroke="#375551"
-        />
-      )}
+      {art[kind] || <ExtraArt kind={kind} s={silver} g={glass} />}
     </svg>
   );
 }

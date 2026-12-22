@@ -2,6 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Plus, Search, Package, Store, LogOut } from "lucide-react";
+import { sections, choices, suggest } from "@/lib/illustrations";
+import Appliance from "../appliance";
 import { groups as defaults } from "@/lib/shop";
 import type { State, Brand, Item } from "@/lib/owner";
 function photo(p: Item, version: number) {
@@ -54,9 +56,19 @@ export default function Dashboard({ initial }: { initial: State }) {
   const dialog = useRef<HTMLDialogElement>(null),
     form = useRef<HTMLFormElement>(null);
   const groups = [...defaults, ...(data.custom || [])];
-  const [drafts, setDrafts] = useState<{ name: string; group: string }[]>([]);
+  const [drafts, setDrafts] = useState<
+    { name: string; group: string; icon: string }[]
+  >([]);
   const [category, setCategory] = useState("");
-  const [section, setSection] = useState("Other");
+  const [section, setSection] = useState(""),
+    [selectedIcon, setIcon] = useState("");
+  const guess = suggest(category),
+    icon = selectedIcon || guess.icon,
+    group =
+      section ||
+      guess.group ||
+      choices.find((c) => c.id === icon)?.group ||
+      "Other";
   function addCategory() {
     const value = category.normalize("NFKC").trim().replace(/\s+/g, " ");
     if (
@@ -70,7 +82,10 @@ export default function Dashboard({ initial }: { initial: State }) {
       )
     )
       return error("Category already listed. Check it above.");
-    setDrafts([...drafts, { name: value, group: section }]);
+    if (!icon) return error("Choose an illustration for this category.");
+    setDrafts([...drafts, { name: value, group, icon }]);
+    setIcon("");
+    setSection("");
     setCategory("");
     error("");
   }
@@ -86,7 +101,8 @@ export default function Dashboard({ initial }: { initial: State }) {
     form.current?.reset();
     setCategory("");
     setDrafts([]);
-    setSection("Other");
+    setSection("");
+    setIcon("");
     edit(r);
     rename(r?.name || "");
     show(r?.visible || false);
@@ -487,14 +503,51 @@ export default function Dashboard({ initial }: { initial: State }) {
                         return;
                       }
                       wait(true);
-                      const reader = new FileReader();
-                      reader.onload = () => {
-                        upload(String(reader.result));
-                        remove(false);
-                      };
-                      reader.onerror = () => error("Image could not be read.");
-                      reader.onloadend = () => wait(false);
-                      reader.readAsDataURL(file);
+                      try {
+                        const bitmap = await createImageBitmap(file);
+                        try {
+                          if (bitmap.width * bitmap.height > 20000000)
+                            throw Error();
+                          const scale = Math.min(
+                            1,
+                            1200 / Math.max(bitmap.width, bitmap.height),
+                          );
+                          const canvas = document.createElement("canvas");
+                          canvas.width = Math.max(
+                            1,
+                            Math.round(bitmap.width * scale),
+                          );
+                          canvas.height = Math.max(
+                            1,
+                            Math.round(bitmap.height * scale),
+                          );
+                          canvas
+                            .getContext("2d")!
+                            .drawImage(
+                              bitmap,
+                              0,
+                              0,
+                              canvas.width,
+                              canvas.height,
+                            );
+                          const encoded = canvas.toDataURL("image/webp", 0.82);
+                          if (
+                            !encoded.startsWith("data:image/webp;") ||
+                            encoded.length > 1800000
+                          )
+                            throw Error();
+                          upload(encoded);
+                          remove(false);
+                        } finally {
+                          bitmap.close();
+                        }
+                      } catch {
+                        error(
+                          "Cannot convert this photo. Try a smaller image in a browser supporting WebP.",
+                        );
+                      } finally {
+                        wait(false);
+                      }
                     }}
                   />
                 </label>
@@ -538,7 +591,7 @@ export default function Dashboard({ initial }: { initial: State }) {
                             : false
                         }
                       />{" "}
-                      {c.name}
+                      {c.name} · {c.group}
                     </label>
                   ))}
                   {drafts.map((c) => (
@@ -554,6 +607,10 @@ export default function Dashboard({ initial }: { initial: State }) {
                   ))}
                   <fieldset className="newCategory">
                     <legend>Missing a category?</legend>
+                    <small>
+                      Type a name for a suggested group and illustration. You
+                      can change both.
+                    </small>
                     <label>
                       New category name
                       <input
@@ -571,19 +628,37 @@ export default function Dashboard({ initial }: { initial: State }) {
                     <label>
                       Group
                       <select
-                        value={section}
+                        value={group}
                         onChange={(e) => setSection(e.target.value)}
                       >
-                        {[
-                          ...new Set([
-                            ...defaults.map((c) => c.group),
-                            "Other",
-                          ]),
-                        ].map((g) => (
+                        {sections.map((g) => (
                           <option key={g}>{g}</option>
                         ))}
                       </select>
                     </label>
+                    <label>
+                      Illustration
+                      <select
+                        aria-label="Illustration"
+                        value={icon}
+                        onChange={(e) => setIcon(e.target.value)}
+                      >
+                        <option value="">Choose an illustration</option>
+                        {choices.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    {icon && (
+                      <div className="iconSample">
+                        <Appliance slug={icon} />
+                        <span>
+                          {category.trim() || "Preview"} · {group}
+                        </span>
+                      </div>
+                    )}
                     <button
                       type="button"
                       disabled={busy || drafts.length >= 20}
