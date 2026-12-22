@@ -1,12 +1,13 @@
 import type { Metadata } from 'next'
+import Script from 'next/script'
 import { GeistSans } from 'geist/font/sans'
 import { GeistMono } from 'geist/font/mono'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'v0 App',
-  description: 'Created with v0',
-  generator: 'v0.dev',
+  title: 'Veer Traders | Electronics Store in Main Bazar, Morinda',
+  description:
+    'Veer Traders, Main Bazar Morinda — 25 saal purani electronics dukaan. TV, fridge, AC, washing machine, geyser, air fryer, fans, lights and motors. EMI, exchange and installation available. WhatsApp 98880-21903.',
 }
 
 export default function RootLayout({
@@ -24,6 +25,17 @@ html {
   --font-mono: ${GeistMono.variable};
 }
         `}</style>
+        <Script
+          async
+          src="https://www.googletagmanager.com/gtag/js?id=G-78XWMJGR5D"
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-78XWMJGR5D');`}
+        </Script>
       </head>
       <body>{children}</body>
     </html>
