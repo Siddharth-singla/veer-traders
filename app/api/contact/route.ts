@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
-import { supabaseAdmin } from "@/lib/supabaseAdmin";
+import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 
 export async function POST(request: Request) {
   try {
@@ -13,45 +13,8 @@ export async function POST(request: Request) {
       );
     }
 
-    console.log("=== ENV CHECK START ===");
-    console.log("SMTP_USER:", process.env.SMTP_USER ? "✅" : "❌");
-    console.log("SUPABASE_URL:", process.env.NEXT_PUBLIC_SUPABASE_URL);
-    console.log(
-      "SUPABASE_SERVICE_ROLE_KEY:",
-      process.env.SUPABASE_SERVICE_ROLE_KEY ? "✅ Loaded" : "❌ Missing"
-    );
-    console.log("=== ENV CHECK END ===");
-
-    // ✅ Email transporter (Gmail SSL)
-    const transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port: Number(process.env.SMTP_PORT) || 465,
-      secure: true,
-      auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS,
-      },
-    });
-
-    // ✅ Send email
-    await transporter.sendMail({
-      from: `"${process.env.FROM_NAME}" <${process.env.FROM_EMAIL}>`,
-      to: process.env.TO_EMAILS,
-      subject: "New Enquiry from Veer Traders Website",
-      html: `
-        <h2>New Enquiry Received</h2>
-        <p><strong>Name:</strong> ${name}</p>
-        <p><strong>Phone:</strong> ${phone}</p>
-        <p><strong>Email:</strong> ${email}</p>
-        <p><strong>City:</strong> ${city}</p>
-        <p><strong>Message:</strong><br/>${message}</p>
-      `,
-    });
-
-    console.log("✅ Email sent successfully");
-
     // ✅ Save form submission to Supabase
-    const { data, error } = await supabaseAdmin
+    const { error } = await getSupabaseAdmin()
       .from("contact_messages")
       .insert([{ name, phone, email, city, message }]);
 
@@ -63,7 +26,44 @@ export async function POST(request: Request) {
       );
     }
 
-    console.log("✅ Message saved to Supabase:", data);
+    console.log("✅ Message saved to Supabase");
+
+    // Email is optional: the enquiry is already saved, so a missing or failing
+    // SMTP setup must not make the visitor resubmit the form.
+    if (process.env.SMTP_HOST && process.env.TO_EMAILS) {
+      try {
+        // ✅ Email transporter (Gmail SSL)
+        const transporter = nodemailer.createTransport({
+          host: process.env.SMTP_HOST,
+          port: Number(process.env.SMTP_PORT) || 465,
+          secure: true,
+          auth: {
+            user: process.env.SMTP_USER,
+            pass: process.env.SMTP_PASS,
+          },
+        });
+
+        // ✅ Send email
+        await transporter.sendMail({
+          from: `"${process.env.FROM_NAME}" <${process.env.FROM_EMAIL}>`,
+          to: process.env.TO_EMAILS,
+          subject: "New Enquiry from Veer Traders Website",
+          html: `
+            <h2>New Enquiry Received</h2>
+            <p><strong>Name:</strong> ${name}</p>
+            <p><strong>Phone:</strong> ${phone}</p>
+            <p><strong>Email:</strong> ${email}</p>
+            <p><strong>City:</strong> ${city}</p>
+            <p><strong>Message:</strong><br/>${message}</p>
+          `,
+        });
+
+        console.log("✅ Email sent successfully");
+      } catch (emailError: any) {
+        console.error("❌ Enquiry saved, but email failed:", emailError.message);
+      }
+    }
+
     return NextResponse.json({ success: true });
   } catch (error: any) {
     console.error("❌ Contact form failed:", error.message);
