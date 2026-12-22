@@ -32,7 +32,8 @@ const context = {
   process: { env },
   exports: moduleExports,
   require: (n) => {
-    if(n==="@/lib/callback") return {contactEnabled:()=>env.CONTACT_ENABLED==="yes"};
+    if (n === "@/lib/callback")
+      return { contactEnabled: () => env.CONTACT_ENABLED === "yes" };
     if (n === "@/lib/remote")
       return {
         rpc: async (op, args) => {
@@ -57,6 +58,21 @@ const context = {
   },
 };
 vm.runInNewContext(code, context);
+const config = {};
+vm.runInNewContext(
+  ts.transpileModule(fs.readFileSync("lib/callback.ts", "utf8"), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS },
+  }).outputText,
+  { exports: config, process: { env } },
+);
+assert.equal(config.contactEnabled(), false);
+Object.assign(env, {
+  VEER_STORAGE: "supabase",
+  SITE_URL: "https://veer-traders-morinda.netlify.app",
+});
+assert.equal(config.contactEnabled(), true);
+env.CONTACT_ENABLED = "no";
+assert.equal(config.contactEnabled(), false);
 const origin = "https://fixture.invalid";
 async function submit(fields = {}, site = origin) {
   return moduleExports.POST(
