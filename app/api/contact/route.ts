@@ -1,75 +1,82 @@
-import { NextResponse } from "next/server";
+import {contactEnabled} from "@/lib/callback";
+import { rpc } from "@/lib/remote";
+import { z } from "zod";
 import nodemailer from "nodemailer";
-import { supabaseAdmin } from "@/lib/supabaseAdmin";
-
-export async function POST(request: Request) {
+const fields = z.strictObject({
+  name: z.string().trim().min(1).max(80),
+  phone: z.string().regex(/^[6-9]\d{9}$/),
+  message: z.string().trim().min(1).max(800),
+  email: z.union([z.email().max(254), z.literal("")]).optional(),
+  city: z.string().trim().max(80).optional(),
+  consent: z.literal("on"),
+});
+const error = (status: number) => Response.json({ success: false }, { status });
+export async function POST(req: Request) {
+  const e = process.env;
+  if (
+    !contactEnabled() ||
+    !e.SITE_URL?.startsWith("https://") ||
+    !e.SUPABASE_URL?.match(/^https:\/\/[a-z0-9-]+\.supabase\.co$/) ||
+    !e.VEER_SERVER_KEY ||
+    !e.VEER_PUBLISHABLE_KEY
+  )
+    return error(503);
+  if (req.headers.get("origin") !== e.SITE_URL) return error(403);
+  if (req.headers.get("content-type") !== "application/json" || !req.body)
+    return error(415);
   try {
-    const { name, phone, email, city, message } = await request.json();
-
-    if (!name || !phone || !message) {
-      return NextResponse.json(
-        { success: false, error: "Missing required fields" },
-        { status: 400 }
-      );
+    const reader = req.body.getReader();
+    let bytes = 0;
+    const chunks = [];
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      bytes += value.length;
+      if (bytes > 4096) {
+        await reader.cancel();
+        return error(413);
+      }
+      chunks.push(value);
     }
-
-    console.log("=== ENV CHECK START ===");
-    console.log("SMTP_USER:", process.env.SMTP_USER ? "✅" : "❌");
-    console.log("SUPABASE_URL:", process.env.NEXT_PUBLIC_SUPABASE_URL);
-    console.log(
-      "SUPABASE_SERVICE_ROLE_KEY:",
-      process.env.SUPABASE_SERVICE_ROLE_KEY ? "✅ Loaded" : "❌ Missing"
+    const result = fields.safeParse(
+      JSON.parse(Buffer.concat(chunks).toString()),
     );
-    console.log("=== ENV CHECK END ===");
-
-    // ✅ Email transporter (Gmail SSL)
-    const transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port: Number(process.env.SMTP_PORT) || 465,
-      secure: true,
-      auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS,
-      },
-    });
-
-    // ✅ Send email
-    await transporter.sendMail({
-      from: `"${process.env.FROM_NAME}" <${process.env.FROM_EMAIL}>`,
-      to: process.env.TO_EMAILS,
-      subject: "New Enquiry from Veer Traders Website",
-      html: `
-        <h2>New Enquiry Received</h2>
-        <p><strong>Name:</strong> ${name}</p>
-        <p><strong>Phone:</strong> ${phone}</p>
-        <p><strong>Email:</strong> ${email}</p>
-        <p><strong>City:</strong> ${city}</p>
-        <p><strong>Message:</strong><br/>${message}</p>
-      `,
-    });
-
-    console.log("✅ Email sent successfully");
-
-    // ✅ Save form submission to Supabase
-    const { data, error } = await supabaseAdmin
-      .from("contact_messages")
-      .insert([{ name, phone, email, city, message }]);
-
-    if (error) {
-      console.error("❌ Supabase insert error:", error.message);
-      return NextResponse.json(
-        { success: false, error: "Failed to save message to database" },
-        { status: 500 }
-      );
+    if (!result.success) return error(400);
+    const saved = await rpc<boolean>("contact", result.data);
+    if (saved !== true) return error(saved === false ? 429 : 503);
+    if (
+      e.STAFF_NOTIFY === "yes" &&
+      e.SMTP_HOST &&
+      e.SMTP_USER &&
+      e.SMTP_PASS &&
+      e.FROM_EMAIL &&
+      e.TO_EMAILS
+    ) {
+      try {
+        await nodemailer
+          .createTransport({
+            host: e.SMTP_HOST,
+            port: Number(e.SMTP_PORT) || 465,
+            secure: true,
+            auth: { user: e.SMTP_USER, pass: e.SMTP_PASS },
+            connectionTimeout: 4000,
+            socketTimeout: 5000,
+          })
+          .sendMail({
+            from: {
+              name: e.FROM_NAME || "Veer Traders",
+              address: e.FROM_EMAIL,
+            },
+            to: e.TO_EMAILS,
+            subject: "New callback request",
+            text: "Review the enquiry in your Veer Traders owner dashboard.",
+          });
+      } catch {
+        console.warn("Staff notification unavailable");
+      }
     }
-
-    console.log("✅ Message saved to Supabase:", data);
-    return NextResponse.json({ success: true });
-  } catch (error: any) {
-    console.error("❌ Contact form failed:", error.message);
-    return NextResponse.json(
-      { success: false, error: error.message || "Something went wrong" },
-      { status: 500 }
-    );
+    return Response.json({ success: true });
+  } catch (err) {
+    return error(err instanceof SyntaxError ? 400 : 503);
   }
 }

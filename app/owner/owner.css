@@ -1,0 +1,198 @@
+.desk main,
+.desk .bar {
+  max-width: 980px;
+}
+.desk h1 {
+  font-size: clamp(32px, 5vw, 52px);
+}
+.desk h2 {
+  font-size: 26px;
+}
+.desk .row,
+.desk .tabs > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.desk .tabs {
+  margin: 18px 0;
+}
+.desk .tabs > div {
+  gap: 6px;
+}
+.desk .tabs button {
+  padding: 12px;
+  font-size: 15px;
+}
+.desk article {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+.desk article > div {
+  flex: 1;
+  min-width: 125px;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  color: var(--muted);
+}
+.desk strong {
+  display: block;
+  font-size: 18px;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.desk article span,
+.desk [role="status"] {
+  font-size: 14px;
+}
+.desk [role="alert"],
+.desk .danger {
+  color: #98251b;
+  font-weight: 600;
+}
+.desk [role="alert"]:not(:empty) {
+  padding: 14px 0;
+}
+.desk .login,
+.desk .empty,
+.desk aside {
+  margin: 25px auto;
+  background: var(--soft);
+  padding: clamp(16px, 4vw, 36px);
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+.desk .login {
+  max-width: 540px;
+}
+.desk dialog {
+  background: var(--paper);
+  color: var(--ink);
+  width: min(590px, 96vw);
+  max-height: 92dvh;
+  padding: clamp(16px, 3vw, 30px);
+  border: 0;
+  border-radius: 20px;
+}
+.desk dialog::backdrop {
+  background: #041d18aa;
+}
+.desk fieldset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+.desk form {
+  max-width: none;
+  margin: 0;
+}
+.desk form label {
+  display: block;
+  font-weight: 550;
+  margin: 18px 0;
+}
+.desk form select,
+.desk form input:not([type="checkbox"]),
+.desk textarea {
+  display: block;
+  margin: 6px 0;
+  width: 100%;
+  max-width: none;
+}
+.desk form input[type="checkbox"] {
+  display: inline-block;
+  vertical-align: middle;
+  width: 20px;
+  height: 20px;
+  margin: 0 7px 0 0;
+  accent-color: var(--ink);
+}
+.desk summary {
+  cursor: pointer;
+  padding: 12px 0;
+}
+.desk aside {
+  padding: 18px;
+}
+.desk aside small {
+  margin-bottom: 10px;
+}
+.desk aside img {
+  object-fit: contain;
+}
+.desk button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.desk .filters select {
+  max-width: 100%;
+}
+@media (max-width: 550px) {
+  .desk .tabs > div {
+    width: 100%;
+    justify-content: start;
+  }
+  .desk .tabs > div button {
+    flex: 1;
+    justify-content: center;
+    font-size: 14px;
+    padding: 10px 5px;
+  }
+  .desk article {
+    gap: 8px;
+  }
+  .desk .bar {
+    padding-bottom: 10px;
+  }
+  .desk .bar a {
+    font-size: 15px;
+  }
+  .desk .bar a.logo {
+    font-size: 20px;
+  }
+  .desk .tabs .primary {
+    width: 100%;
+  }
+}
+
+.desk article[data-visible="false"] > span {
+  background: #f6e8cf;
+  color: #734915;
+}
+.desk form input[type="checkbox"] {
+  min-height: 0;
+}
+.desk .tabs .primary {
+  color: #092f29;
+}
+.desk form.login {
+  max-width: min(480px, 92vw);
+}
+
+.desk .newCategory,
+.desk .inbox {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #aebeb5;
+  border-radius: 14px;
+  margin: 14px 0;
+  overflow-wrap: anywhere;
+}
+.desk .inbox summary {
+  cursor: pointer;
+  padding: 10px;
+  font-weight: 700;
+}
+.desk .inbox section {
+  padding: 14px 0;
+  border-top: 1px solid #cedad2;
+}
+.desk .inbox p {
+  white-space: pre-wrap;
+}
+
+.desk dialog .row button[type="button"]:not(.danger), .desk .newCategory button{background:#e2eee8;color:#113c33}.desk dialog .row button[type="button"]:not(.danger):hover,.desk .newCategory button:hover{background:#cfdfd8}

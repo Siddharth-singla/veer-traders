@@ -1,0 +1,175 @@
+{
+  "air-conditioners": {
+    "name": "Air Conditioners",
+    "group": "Cooling",
+    "tip": "Share the room size, floor level and afternoon sun exposure to discuss AC capacity.",
+    "hi": "एयर कंडीशनर",
+    "pa": "ਏਅਰ ਕੰਡੀਸ਼ਨਰ",
+    "brands": [
+      "LG",
+      "Daikin",
+      "Lloyd",
+      "IFB",
+      "BPL",
+      "Havells",
+      "Panasonic"
+    ]
+  },
+  "refrigerators": {
+    "name": "Refrigerators",
+    "group": "Kitchen",
+    "tip": "Measure the opening and door clearance. Tell us how much freezer space you use.",
+    "hi": "रेफ्रिजरेटर",
+    "pa": "ਫਰਿੱਜ",
+    "brands": [
+      "LG",
+      "Lloyd",
+      "BPL"
+    ]
+  },
+  "washing-machines": {
+    "name": "Washing Machines",
+    "group": "Laundry",
+    "tip": "Tell us your typical load size, available width and whether you prefer a top or front loader.",
+    "hi": "वाशिंग मशीन",
+    "pa": "ਵਾਸ਼ਿੰਗ ਮਸ਼ੀਨ",
+    "brands": [
+      "LG",
+      "Godrej",
+      "BPL",
+      "Lloyd",
+      "IFB"
+    ]
+  },
+  "fans": {
+    "name": "Ceiling Fans",
+    "group": "Cooling",
+    "tip": "Share the room dimensions and ceiling height to compare fan sweep sizes.",
+    "hi": "छत के पंखे",
+    "pa": "ਛੱਤ ਦੇ ਪੱਖੇ",
+    "brands": [
+      "Havells",
+      "Sujata",
+      "Orient",
+      "Atomberg",
+      "Kuhl",
+      "V-guard",
+      "Polycab"
+    ]
+  },
+  "televisions": {
+    "name": "Televisions",
+    "group": "Entertainment",
+    "tip": "Measure your viewing distance and wall width. Mention the devices you want to connect.",
+    "hi": "टेलीविजन",
+    "pa": "ਟੈਲੀਵਿਜ਼ਨ",
+    "brands": [
+      "LG",
+      "Samsung",
+      "MI",
+      "BPL",
+      "Toshiba"
+    ]
+  },
+  "geysers": {
+    "name": "Water Geysers",
+    "group": "Heating",
+    "tip": "Tell us the number of bathrooms, users and available mounting space.",
+    "hi": "वॉटर गीजर",
+    "pa": "ਵਾਟਰ ਗੀਜ਼ਰ",
+    "brands": [
+      "Havells",
+      "Crompton",
+      "V-guard",
+      "Royal",
+      "Sunflame",
+      "AO smith"
+    ]
+  },
+  "led-lights": {
+    "name": "LED Bulbs & Lights",
+    "group": "Lighting",
+    "tip": "Bring the fitting code and tell us if you prefer warm or cool light.",
+    "hi": "LED बल्ब और लाइट्स",
+    "pa": "LED ਬਲਬ ਅਤੇ ਲਾਈਟਾਂ",
+    "brands": [
+      "Havells",
+      "Philips",
+      "Crompton",
+      "Syska"
+    ]
+  },
+  "irons": {
+    "name": "Electric Press/Iron",
+    "group": "Laundry",
+    "tip": "Ask about steam and dry irons for the fabrics you press most often.",
+    "hi": "इलेक्ट्रिक प्रेस/आयरन",
+    "pa": "ਇਲੈਕਟ੍ਰਿਕ ਪ੍ਰੈਸ/ਆਇਰਨ",
+    "brands": [
+      "Bajaj",
+      "Orient",
+      "Philips",
+      "Usha"
+    ]
+  },
+  "speakers": {
+    "name": "Speakers & Audio Systems",
+    "group": "Entertainment",
+    "tip": "Mention the room size and whether you connect a phone or TV.",
+    "hi": "स्पीकर और ऑडियो",
+    "pa": "ਸਪੀਕਰ ਅਤੇ ਆਡੀਓ",
+    "brands": [
+      "Clarion",
+      "Zebronics",
+      "Gizmore"
+    ]
+  },
+  "hair-dryers": {
+    "name": "Hair Dryers",
+    "group": "Personal care",
+    "tip": "Ask about heat settings and attachments for your routine.",
+    "hi": "हेयर ड्रायर",
+    "pa": "ਹੇਅਰ ਡ੍ਰਾਇਰ",
+    "brands": [
+      "Philips",
+      "Havells",
+      "Nova"
+    ]
+  },
+  "decorative-lights": {
+    "name": "Fancy Lights",
+    "group": "Lighting",
+    "tip": "Share a picture of the space and dimensions of the existing fitting.",
+    "hi": "फैंसी लाइट्स",
+    "pa": "ਫੈਂਸੀ ਲਾਈਟਾਂ",
+    "brands": [
+      "Havells",
+      "Philips",
+      "Orient"
+    ]
+  },
+  "motors": {
+    "name": "Induction Motors",
+    "group": "Electrical",
+    "tip": "Bring a photo of the motor nameplate and ask about induction or submersible models.",
+    "hi": "वॉटर मोटर",
+    "pa": "ਵਾਟਰ ਮੋਟਰ",
+    "brands": [
+      "Crompton",
+      "Havells",
+      "Kirloskar"
+    ]
+  },
+  "trimmers": {
+    "name": "Trimmers",
+    "group": "Personal care",
+    "tip": "Tell us the trimming lengths you need and whether you prefer a rechargeable model.",
+    "hi": "??????",
+    "pa": "??????",
+    "brands": [
+      "Philips",
+      "Havells",
+      "Nova"
+    ]
+  }
+}

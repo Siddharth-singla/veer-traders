@@ -8,7 +8,8 @@ export const translations = {
 
     // Hero Section
     heroTagline: "Light Up Your Life with Trusted Appliances",
-    heroSubtitle: "Your trusted partner for quality electrical appliances in Morinda",
+    heroSubtitle:
+      "Your trusted partner for quality electrical appliances in Morinda",
     shopNow: "Shop Now",
     contactUs: "Contact Us",
 
@@ -42,7 +43,8 @@ export const translations = {
     productsFrom: "Products from", // New
     exploreOurRangeOf: "Explore our range of", // New
     exploreOurRangeOfProductsFrom: "Explore our range of products from", // New
-    completeRangeOfAppliances: "Complete range of electrical appliances for your home and office", // New
+    completeRangeOfAppliances:
+      "Complete range of electrical appliances for your home and office", // New
     clearFilter: "Clear Filter", // New
     noProductsFound: "No products found for the selected filters.", // New
     categoryNotFound: "Category not found.", // New
@@ -68,13 +70,15 @@ export const translations = {
 
     // Brands
     trustedBrands: "Trusted Brands We Deal In",
-    brandsSubtitle: "We stock products from India's most reliable manufacturers",
+    brandsSubtitle:
+      "We stock products from India's most reliable manufacturers",
 
     // Brand Detail Page (now integrated into Brands page modal)
     popularProductsFrom: "Popular Products from",
     viewProduct: "View Product",
     contactForPrice: "Contact for Price",
-    manyModelsAvailable: "Many models available — contact us on WhatsApp for details & best price.",
+    manyModelsAvailable:
+      "Many models available — contact us on WhatsApp for details & best price.",
 
     // Contact
     getInTouch: "Get In Touch",
@@ -143,7 +147,8 @@ export const translations = {
     productsFrom: "उत्पाद से",
     exploreOurRangeOf: "हमारी रेंज का अन्वेषण करें",
     exploreOurRangeOfProductsFrom: "से उत्पादों की हमारी रेंज का अन्वेषण करें",
-    completeRangeOfAppliances: "आपके घर और कार्यालय के लिए विद्युत उपकरणों की पूरी श्रृंखला",
+    completeRangeOfAppliances:
+      "आपके घर और कार्यालय के लिए विद्युत उपकरणों की पूरी श्रृंखला",
     clearFilter: "फ़िल्टर साफ़ करें",
     noProductsFound: "चयनित फ़िल्टर के लिए कोई उत्पाद नहीं मिला।",
     categoryNotFound: "श्रेणी नहीं मिली।",
@@ -175,7 +180,8 @@ export const translations = {
     popularProductsFrom: "के लोकप्रिय उत्पाद",
     viewProduct: "उत्पाद देखें",
     contactForPrice: "कीमत के लिए संपर्क करें",
-    manyModelsAvailable: "कई मॉडल उपलब्ध हैं — विवरण और सर्वोत्तम मूल्य के लिए व्हाट्सएप पर संपर्क करें।",
+    manyModelsAvailable:
+      "कई मॉडल उपलब्ध हैं — विवरण और सर्वोत्तम मूल्य के लिए व्हाट्सएप पर संपर्क करें।",
 
     // Contact
     getInTouch: "संपर्क में रहें",
@@ -276,7 +282,8 @@ export const translations = {
     popularProductsFrom: "ਦੇ ਪ੍ਰਸਿੱਧ ਉਤਪਾਦ",
     viewProduct: "ਉਤਪਾਦ ਵੇਖੋ",
     contactForPrice: "ਕੀਮਤ ਲਈ ਸੰਪਰਕ ਕਰੋ",
-    manyModelsAvailable: "ਕਈ ਮਾਡਲ ਉਪਲਬਧ ਹਨ — ਵੇਰਵਿਆਂ ਅਤੇ ਵਧੀਆ ਕੀਮਤ ਲਈ WhatsApp 'ਤੇ ਸੰਪਰਕ ਕਰੋ।",
+    manyModelsAvailable:
+      "ਕਈ ਮਾਡਲ ਉਪਲਬਧ ਹਨ — ਵੇਰਵਿਆਂ ਅਤੇ ਵਧੀਆ ਕੀਮਤ ਲਈ WhatsApp 'ਤੇ ਸੰਪਰਕ ਕਰੋ।",
 
     // Contact
     getInTouch: "ਸੰਪਰਕ ਵਿੱਚ ਰਹੋ",
@@ -302,7 +309,7 @@ export const translations = {
     followUs: "ਸਾਡਾ ਪਿੱਛਾ ਕਰੋ",
     allRightsReserved: "ਸਾਰੇ ਅਧਿਕਾਰ ਸੁਰੱਖਿਅਤ",
   },
-}
+};
 
-export type Language = keyof typeof translations
-export type TranslationKey = keyof typeof translations.en
+export type Language = keyof typeof translations;
+export type TranslationKey = keyof typeof translations.en;
