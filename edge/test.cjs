@@ -199,6 +199,13 @@ const mf = new Miniflare({
       await p.getByRole("button", { name: "Save brand" }).click();
       await p.locator("dialog").waitFor({ state: "hidden" });
       assert(state.brands.some((x) => x.name === "Fixture" + width));
+      const savedBrand = p
+        .locator("article")
+        .filter({ hasText: "Fixture" + width });
+      assert.match(await savedBrand.innerText(), /\b1 category\b/);
+      await savedBrand.getByText("Category" + width, { exact: true }).waitFor();
+      await p.getByLabel("Search records").fill("Category" + width);
+      assert.equal(await p.locator("article").count(), 1);
       assert(
         state.custom.some(
           (c) =>

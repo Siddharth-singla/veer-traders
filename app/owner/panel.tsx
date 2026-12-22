@@ -37,7 +37,9 @@ export default function Dashboard({ initial }: { initial: State }) {
     };
   }, []);
   const [data, set] = useState(initial),
-    [kind, tab] = useState<"product" | "brand">("product");
+    [kind, tab] = useState<"product" | "brand">(
+      initial.items.length ? "product" : "brand",
+    );
   const [query, search] = useState(""),
     [status, filter] = useState(""),
     [pick, pickBrand] = useState("");
@@ -94,6 +96,18 @@ export default function Dashboard({ initial }: { initial: State }) {
   const count = (id: string) =>
     data?.items.filter((p) => p.brandId === id).length || 0;
   const linked = row ? count(row.id) : 0;
+  const categoryNames = new Map(groups.map((c) => [c.slug, c.name]));
+  const brandCategories = (brand: Brand) =>
+    [
+      ...new Set([
+        ...brand.categories,
+        ...data.items
+          .filter((p) => p.brandId === brand.id && p.visible)
+          .map((p) => p.category),
+      ]),
+    ]
+      .map((slug) => categoryNames.get(slug) ?? slug)
+      .sort((a, b) => a.localeCompare(b));
   const existing =
     data && row && "brandId" in row ? photo(row, data.version) : "";
   const preview = image || (clear ? "" : existing);
@@ -186,7 +200,9 @@ export default function Dashboard({ initial }: { initial: State }) {
           r.name,
           b?.name,
           "model" in r ? r.model : "",
-          "category" in r ? r.category : "",
+          "category" in r
+            ? [r.category, categoryNames.get(r.category)].join(" ")
+            : brandCategories(r).join(" "),
         ]
           .join(" ")
           .toLowerCase()
@@ -215,7 +231,7 @@ export default function Dashboard({ initial }: { initial: State }) {
         <div>
           <button aria-pressed={product} onClick={() => change("product")}>
             <Package />
-            Products · {data.items.length}
+            Product models · {data.items.length}
           </button>
           <button aria-pressed={!product} onClick={() => change("brand")}>
             <Store />
@@ -234,7 +250,9 @@ export default function Dashboard({ initial }: { initial: State }) {
             type="search"
             aria-label="Search records"
             placeholder={
-              product ? "Search products, models or brands" : "Search brands"
+              product
+                ? "Search products, models or brands"
+                : "Search brands or categories"
             }
             value={query}
             onChange={(e) => search(e.target.value)}
@@ -271,13 +289,17 @@ export default function Dashboard({ initial }: { initial: State }) {
       {!rows.length && (
         <section className="empty">
           <h2>
-            {query || status || pick ? "No matches" : "No " + kind + "s yet"}
+            {query || status || pick
+              ? "No matches"
+              : product
+                ? "No individual models yet"
+                : "No brands yet"}
           </h2>
           <p>
             {query || status || pick
               ? "Change your filters to see more."
               : product
-                ? "Add a product and save it hidden until its details are confirmed."
+                ? "Use Brands to manage categories. Add a product here when you have details for a specific model."
                 : "Add a brand before adding its products."}
           </p>
           {(query || status || pick) && (
@@ -290,6 +312,8 @@ export default function Dashboard({ initial }: { initial: State }) {
       {rows.map((r) => {
         const b =
           "brandId" in r ? data.brands.find((x) => x.id === r.brandId) : r;
+        const categories = "categories" in r ? brandCategories(r) : [];
+        const models = "categories" in r ? count(r.id) : 0;
         return (
           <article
             className="row"
@@ -301,11 +325,25 @@ export default function Dashboard({ initial }: { initial: State }) {
                 {r.name} {"model" in r ? r.model : ""}
               </strong>
               <div>
-                {"brandId" in r
-                  ? b?.name +
-                    " · " +
-                    groups.find((c) => c.slug === r.category)?.name
-                  : count(r.id) + " linked products"}
+                {"brandId" in r ? (
+                  b?.name +
+                  " · " +
+                  groups.find((c) => c.slug === r.category)?.name
+                ) : (
+                  <>
+                    {categories.length === 0
+                      ? "No categories selected"
+                      : categories.length +
+                        (categories.length === 1 ? " category" : " categories")}
+                    {models > 0 &&
+                      " · " + models + (models === 1 ? " model" : " models")}
+                    {categories.length > 0 && (
+                      <div className="brandCategories">
+                        {categories.join(" · ")}
+                      </div>
+                    )}
+                  </>
+                )}
               </div>
             </div>
             <span>

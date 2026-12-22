@@ -37,6 +37,10 @@
   font-size: 14px;
   color: var(--muted);
 }
+.desk .brandCategories {
+  margin-top: 4px;
+  line-height: 1.5;
+}
 .desk strong {
   display: block;
   font-size: 18px;
