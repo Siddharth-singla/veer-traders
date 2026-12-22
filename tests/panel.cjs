@@ -5,14 +5,17 @@ const fs = require("node:fs"),
   { chromium } = require("playwright-core"),
   assert = require("node:assert/strict");
 const read = (f) => fs.readFileSync(f, "utf8");
-const panel = ts.transpileModule(read("app/owner/panel.tsx"), {
-  fileName: "panel.tsx",
-  compilerOptions: {
-    module: ts.ModuleKind.CommonJS,
-    target: ts.ScriptTarget.ES2022,
-    jsx: ts.JsxEmit.ReactJSX,
-  },
-}).outputText;
+const compile = (file) =>
+  ts.transpileModule(read(file), {
+    fileName: "panel.tsx",
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2022,
+      jsx: ts.JsxEmit.ReactJSX,
+    },
+  }).outputText;
+const panel = compile("app/owner/panel.tsx"),
+  inbox = compile("app/owner/inbox.tsx");
 const scripts = Object.entries({
   react: "react/cjs/react",
   "react/jsx-runtime": "react/cjs/react-jsx-runtime",
@@ -136,7 +139,50 @@ const scripts = Object.entries({
         .waitFor();
       await check();
       assert.deepEqual(errors, []);
-      console.log("Mock owner controls passed", width);
+
+      await p.addScriptTag({
+        content: `
+        modules['next/navigation']={useRouter:()=>({refresh(){}})};
+        window.calls=[];
+        window.fetch=async(url,opts)=>{
+          calls.push([url,JSON.parse(opts.body)]);
+          return calls.length===1?Response.json({}, {status:503}):Response.json({deleted:42});
+        };
+        ((exports)=>{${inbox}
+        const messages=[42,43].map(id=>({id,name:'Fixture',phone:'9000000000',message:'Request '+id,consent_at:'2026-01-01T00:00:00Z'}));
+        const mount=document.createElement('div');document.querySelector('main').prepend(mount);
+        require('react-dom/client').createRoot(mount).render(require('react').createElement(exports.default,{messages}));
+        })({});
+      `,
+      });
+      await p.locator(".inbox summary").click();
+      const remove = async (accept) => {
+        p.once("dialog", async (d) => {
+          assert.match(d.message(), /#42/);
+          assert.match(d.message(), /Gmail/);
+          await (accept ? d.accept() : d.dismiss());
+        });
+        await click(/Delete enquiry #42/);
+      };
+      await remove(false);
+      assert.equal(await p.evaluate(() => calls.length), 0);
+      await remove(true);
+      await p.locator(".inbox [role=alert]").waitFor();
+      assert.equal(await p.locator(".inbox section").count(), 2);
+      await remove(true);
+      await p.getByText("Enquiry #42 deleted.", { exact: false }).waitFor();
+      assert.equal(await p.locator(".inbox section").count(), 1);
+      assert.match(await p.locator(".inbox section").innerText(), /Request 43/);
+      assert.deepEqual(
+        await p.evaluate(() => calls),
+        Array(2).fill(["/api/owner", { action: "deleteEnquiry", id: 42 }]),
+      );
+      await check();
+      assert.deepEqual(errors, []);
+      console.log(
+        "Owner controls, inbox cancel, failure and single deletion passed",
+        width,
+      );
     }
   } finally {
     await b.close();

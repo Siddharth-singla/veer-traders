@@ -195,4 +195,26 @@
   white-space: pre-wrap;
 }
 
-.desk dialog .row button[type="button"]:not(.danger), .desk .newCategory button{background:#e2eee8;color:#113c33}.desk dialog .row button[type="button"]:not(.danger):hover,.desk .newCategory button:hover{background:#cfdfd8}
+.desk dialog .row button[type="button"]:not(.danger),
+.desk .newCategory button {
+  background: #e2eee8;
+  color: #113c33;
+}
+.desk dialog .row button[type="button"]:not(.danger):hover,
+.desk .newCategory button:hover {
+  background: #cfdfd8;
+}
+
+.desk .inbox .danger {
+  min-height: 44px;
+  border: 1px solid currentColor;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: #fff7f4;
+}
+.desk .inbox .danger:hover {
+  background: #ffe5dd;
+}
+.desk .inbox p:empty {
+  margin: 0;
+}

@@ -81,3 +81,7 @@ node manage.mjs rotate "$env:VEER_DB"
 ## Repeatable checks
 
 Run npm.cmd run lint, npm.cmd run build, npm.cmd run types and node tests/catalog.cjs. With Chrome, playwright-core and axe-core available to Node, run node tests/owner.cjs from the project root. It launches an isolated local test server on 3194 with synthetic data, an ephemeral key and a temporary database. Use a clean test environment without production secrets. Run tests/browser.cjs against the local read-only preview per README.md. The tests do not initiate messaging. The hosted TLS reverse proxy, real devices, and operational backup recovery still need verification on the chosen host.
+
+## Delete one callback request
+
+Expand Callback requests and select Delete enquiry on the intended record. Verify the name, phone and time before confirming. Cancel keeps the request. Confirmation permanently removes only that database record. Gmail copies and filters are independent and unchanged. This requires Supabase migration 004.

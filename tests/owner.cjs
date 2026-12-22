@@ -51,7 +51,7 @@ const stop = () =>
         headers: { "Content-Type": "application/json", origin, cookie },
         body: JSON.stringify(body),
       });
-    for (const action of ["brand", "product", "delete", "logout"])
+    for (const action of ["brand", "product", "delete", "deleteEnquiry", "logout"])
       assert.equal((await post({ action })).status, 401);
     assert.equal((await post({ action: "login", key: "wrong" })).status, 401);
     browser = await chromium.launch({ channel: "chrome" });

@@ -1,4 +1,5 @@
-import {contactEnabled} from "@/lib/callback";
+import Inbox, { type Message } from "./inbox";
+import { contactEnabled } from "@/lib/callback";
 import { Logo } from "../shop-ui";
 import { cloud, rpc } from "@/lib/remote";
 import type { State } from "@/lib/owner";
@@ -22,15 +23,6 @@ export default async function Owner() {
       : null
     : database((db) => (authorized(db, hash) ? read(db) : null));
   if (!initial) notFound();
-  type Message = {
-    id: number;
-    name: string;
-    phone: string;
-    email?: string;
-    city?: string;
-    message: string;
-    consent_at: string;
-  };
   const messages =
     cloud() && contactEnabled()
       ? await rpc<Message[] | null>("inbox", { session: hash }).catch(
@@ -46,34 +38,7 @@ export default async function Owner() {
         </div>
       </header>
       <main>
-        {messages !== undefined && (
-          <details className="inbox">
-            <summary>Callback requests · latest 50</summary>
-            {!messages
-              ? "Inbox unavailable. Please refresh."
-              : !messages.length
-                ? "No enquiries yet."
-                : messages.map((m) => (
-                    <section key={m.id}>
-                      <strong>
-                        {m.name} · <a href={"tel:+91" + m.phone}>{m.phone}</a>
-                      </strong>
-                      <p>
-                        {[
-                          m.email,
-                          m.city,
-                          new Date(m.consent_at).toLocaleString("en-IN", {
-                            timeZone: "Asia/Kolkata",
-                          }) + " IST",
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </p>
-                      <p>{m.message}</p>
-                    </section>
-                  ))}
-          </details>
-        )}
+        {messages !== undefined && <Inbox messages={messages} />}
         <Dashboard initial={initial} />
       </main>
     </div>

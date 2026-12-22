@@ -27,6 +27,10 @@ const common = {
   id: z.uuid().optional(),
 };
 const action = z.discriminatedUnion("action", [
+  z.strictObject({
+    action: z.literal("deleteEnquiry"),
+    id: z.int().positive(),
+  }),
   z.strictObject({ action: z.literal("login"), key: z.string().max(150) }),
   z.strictObject({
     action: z.literal("password"),
@@ -252,6 +256,17 @@ export async function POST(req: Request) {
           " and try again.",
       );
     const a = result.data;
+    if (a.action === "deleteEnquiry") {
+      if (!cloud()) return fail("Inbox unavailable.", 503);
+      const deleted = await rpc<boolean | null>("deleteEnquiry", {
+        session: hash,
+        id: a.id,
+      });
+      if (deleted === null) return fail("Sign in again.", 401);
+      if (deleted === false) return fail("Enquiry already removed.", 404);
+      if (deleted !== true) return fail("Unable to confirm deletion.", 503);
+      return NextResponse.json({ deleted: a.id });
+    }
     const options = {
       httpOnly: true,
       secure: secure(),
