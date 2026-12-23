@@ -2,7 +2,7 @@ const { Miniflare, Response } = require("miniflare"),
   assert = require("node:assert/strict"),
   fs = require("node:fs"),
   { chromium } = require("playwright-core");
-const base = "https://fixture.invalid";
+const base = "https://veertradersmorinda.in";
 let session,
   state = {
     version: 1,
@@ -54,6 +54,8 @@ const mf = new Miniflare({
             VEER_PUBLISHABLE_KEY: "fixture",
             SUPABASE_URL: "https://fixture.supabase.co",
             SITE_URL: base,
+            PRIMARY_DOMAIN: "veertradersmorinda.in",
+            PUBLIC_GA4_ID: "G-0000000000",
             CONTACT_ENABLED: "yes",
           }).map(([k, value]) => [k, { type: "text", value }]),
         ),
@@ -118,9 +120,17 @@ const mf = new Miniflare({
         errors.push(e.message);
         console.log(e.message.slice(0, 160));
       });
+      let tags = 0;
       await p.route("**/*", async (r) => {
         const req = r.request(),
           u = new URL(req.url());
+        if (u.hostname === "www.googletagmanager.com") {
+          tags++;
+          return r.fulfill({
+            contentType: "application/javascript",
+            body: "/* mock */",
+          });
+        }
         if (u.origin !== base) return r.abort();
         const file = "dist-edge/static" + u.pathname;
         if (/^\/[\w.-]+$/.test(u.pathname) && fs.existsSync(file))
@@ -136,7 +146,50 @@ const mf = new Miniflare({
           body: Buffer.from(await res.arrayBuffer()),
         });
       });
+      await p.goto(base + "/products?q=private");
+      await p.getByRole("button", { name: "Decline", exact: true }).click();
+      await p.reload();
+      await p.locator(".gaPref button").click();
+      assert.equal(tags, 0);
+      await p.getByRole("button", { name: "Allow", exact: true }).click();
+      await p.waitForFunction(() => window.dataLayer?.length >= 4);
+      assert(
+        await p.evaluate(() => {
+          const entries = window.dataLayer;
+          const defaults = entries.findIndex(
+            (a) => a[0] === "set" && a[1].send_page_view === false,
+          );
+          return (
+            defaults >= 0 &&
+            defaults < entries.findIndex((a) => a[0] === "js") &&
+            !JSON.stringify(entries).includes("private")
+          );
+        }),
+      );
+      const views = () =>
+        p.evaluate(() =>
+          window.dataLayer
+            .filter((a) => a[1] === "page_view")
+            .map((a) => a[2].page_location),
+        );
+      assert.deepEqual(await views(), [base + "/products"]);
+      await p.locator('nav a[href="/"]').click();
+      await p.locator(".rooms img").first().waitFor();
+      assert.deepEqual(await views(), [base + "/products", base + "/"]);
+      assert.equal(tags, 1);
+      await p.goto(base + "/sign-in");
+      assert.equal(await p.locator(".gaPref,.gaChoice").count(), 0);
+      assert.equal(tags, 1);
       await p.goto(base + "/products");
+      await p.locator(".gaPref button").click();
+      await p.getByRole("button", { name: "Decline", exact: true }).click();
+      await p.waitForFunction(() => window["ga-disable-G-0000000000"] === true);
+      await p.reload();
+      assert.equal(tags, 2);
+      console.log(
+        width,
+        "analytics consent, clean SPA views, sign-in exclusion and revocation passed",
+      );
       await p.locator('nav a[href="/"]').click();
       await p.locator(".rooms img").first().waitFor();
       await p.locator('nav a[href="/products"]').click();

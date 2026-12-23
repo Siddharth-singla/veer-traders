@@ -9,6 +9,7 @@
   "vars": {
     "EDGE_WORKER": "1",
     "PRIMARY_DOMAIN": "veertradersmorinda.in",
+    "PUBLIC_GA4_ID": "G-4VBCK64PD2",
     "PUBLIC_GOOGLE_SITE_VERIFICATION": "mXqPZ_0SOaX1YIeVfj8ah1w1cMUWqEtOk5w4ghHpNIU",
     "VEER_STORAGE": "supabase",
     "CONTACT_ENABLED": "yes",

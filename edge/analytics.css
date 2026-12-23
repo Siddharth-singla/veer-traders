@@ -1,0 +1,68 @@
+.gaPref,
+.gaChoice {
+  background: #092f29;
+  color: #fcfaf4;
+  text-align: center;
+}
+.gaPref button,
+.gaChoice button {
+  color: inherit;
+  background: transparent;
+  border: none;
+  min-height: 44px;
+  padding: 8px 16px;
+  font: inherit;
+  cursor: pointer;
+}
+.gaPref button {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-size: 14px;
+}
+.gaChoice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  padding: 14px 5%;
+  font-size: 15px;
+  line-height: 1.45;
+  border-top: 1px solid #83958a;
+}
+.gaChoice p {
+  margin: 0;
+  max-width: 54ch;
+  text-align: left;
+}
+.gaChoice div {
+  display: flex;
+  gap: 12px;
+}
+.gaChoice button {
+  border: 1px solid #f7c767;
+  border-radius: 10px;
+  min-width: 96px;
+}
+.gaChoice button:hover,
+.gaPref button:hover {
+  background: #164d42;
+}
+.gaChoice button:focus-visible,
+.gaPref button:focus-visible {
+  outline: 3px solid #f7c767;
+  outline-offset: 2px;
+}
+.gaChoice {
+  position: sticky;
+  bottom: 0;
+  z-index: 12;
+}
+body:has(.gaChoice) :is(a, button, input, textarea, select) {
+  scroll-margin-bottom: 180px;
+}
+@media (max-height: 550px), (max-width: 359px) {
+  .gaChoice {
+    position: static;
+  }
+}

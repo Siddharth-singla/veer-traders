@@ -110,6 +110,13 @@ async function serve(req: Request) {
       description = meta.description;
       props = {
         version,
+        analyticsId:
+          isProduction(origin) &&
+          origin === shopOrigin &&
+          version > 0 &&
+          /^G-[A-Z0-9]{10}$/.test(process.env.PUBLIC_GA4_ID || "")
+            ? process.env.PUBLIC_GA4_ID
+            : undefined,
         shop: {
           path,
           products,

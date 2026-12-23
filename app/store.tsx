@@ -654,10 +654,16 @@ function Contact({ lang, form }: { lang: Locale; form: boolean }) {
           Instagram and WhatsApp handle visits under their own privacy policies.
         </p>
         <p>
-          We count page views and clicks on contact links without adding names,
-          search terms, messages or visitor identifiers to those counts.
-          Cloudflare serves the site. Your language and theme preferences stay
-          in this browser.
+          Our Cloudflare counters record page views and clicks on contact links
+          without adding names, search terms, messages or visitor identifiers to
+          those counts. Cloudflare serves the site. Your language and theme
+          preferences stay in this browser.
+        </p>
+        <p>
+          If you allow analytics cookies on veertradersmorinda.in, Google
+          Analytics uses browser identifiers to measure visits and pages viewed.
+          You can turn this off at the bottom of the page. We exclude enquiry
+          details and search terms from page views.
         </p>
         <p>
           To request a correction or deletion, call{" "}

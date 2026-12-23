@@ -10,6 +10,14 @@ PRIMARY_DOMAIN set to veertradersmorinda.in selects the custom domain for indexi
 
 Catalogue version 45 merged the single duplicate motor category into motors and corrected Sandwich Toaster while preserving its original URL. All 65 brand links were retained. On the original Windows account run scripts/backup-shop.ps1 to save a manual encrypted snapshot. Verify it with -VerifyFile and the full path. Weekly mode retains eight weekly snapshots. Windows user protection ties decryption to that account. Test restoration separately before any live overwrite.
 
+## Google Analytics
+
+The free GA4 web stream for veertradersmorinda.in uses the public measurement ID in PUBLIC_GA4_ID in the production Wrangler config. Keep enhanced measurement off. Automatic events can include search terms and duplicate client navigation. The older Next.js analytics flag is separate and should stay off. To pause Google collection for new page loads, set PUBLIC_GA4_ID to an empty string and redeploy. Leave the Search Console tag in place.
+
+Only the indexed public storefront offers optional analytics. The Google tag loads after consent. The footer lets visitors change that choice. Do Not Track and Global Privacy Control prevent initialization. Cloudflare's aggregate counters are separate. The sign-in page, dashboard and preview do not load the Google tag.
+
+Run node edge/test.cjs after building to test with a mocked tag. For an authorized live test, node tests/analytics.cjs G-4VBCK64PD2 --live generates a visit and checks the Google responses, including batched events. Verify the page paths separately under Reports → Realtime pages. A successful network response alone does not prove report visibility. Test traffic may appear in reports.
+
 ## Production maintenance
 
 Deployments are manual from this Cloudflare worktree. Build with npm run edge:build and run the local tests below. For an approved production release use node_modules/.bin/wrangler.cmd deploy --config wrangler.production.jsonc --keep-vars. The default config targets review. Never copy a SITE_URL between environments. Indexing is enabled only on the exact production origin for public storefront pages. Use node tests/production.cjs, node tests/categories.cjs, node tests/hosted.cjs https://veer-traders-morinda.veer-traders.workers.dev and node tests/navigation.cjs https://veer-traders-morinda.veer-traders.workers.dev to verify. The category smoke test expects the 28 categories visible at launch. Update expected groups if the range changes. The production test posts an empty invalid form to check rejection. No valid enquiry is sent by these tests.

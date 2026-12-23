@@ -6,6 +6,7 @@ import { Logo } from "../app/shop-ui";
 import Missing from "../app/not-found";
 import CatalogSync from "../app/catalog-sync";
 import { Address } from "./navigation";
+import AnalyticsChoice from "./analytics";
 export function View({ page, props, url }: any) {
   let content;
   if (page === "owner")
@@ -37,6 +38,7 @@ export function View({ page, props, url }: any) {
       <>
         <CatalogSync version={props.version} />
         <Store {...props.shop} />
+        {props.analyticsId && <AnalyticsChoice id={props.analyticsId} />}
       </>
     );
   return <Address.Provider value={url}>{content}</Address.Provider>;
