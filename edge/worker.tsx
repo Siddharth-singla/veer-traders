@@ -9,6 +9,7 @@ import { POST as contact } from "../app/api/contact/route";
 import { Buffer } from "node:buffer";
 import {
   mainSite,
+  shopOrigin,
   shopRedirect,
   productionWorker,
   trustedSite,
@@ -136,6 +137,13 @@ async function serve(req: Request) {
   ).text();
   return new Response(
     '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      (origin === shopOrigin &&
+      u.pathname === "/" &&
+      process.env.PUBLIC_GOOGLE_SITE_VERIFICATION
+        ? '<meta name="google-site-verification" content="' +
+          clean(process.env.PUBLIC_GOOGLE_SITE_VERIFICATION) +
+          '">'
+        : "") +
       (isProduction(origin) && page === "store" && props.version > 0
         ? '<meta name="robots" content="index,follow">'
         : '<meta name="robots" content="noindex,nofollow">') +

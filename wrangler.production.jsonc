@@ -8,6 +8,8 @@
   "assets": { "directory": "./dist-edge/static", "binding": "ASSETS" },
   "vars": {
     "EDGE_WORKER": "1",
+    "PRIMARY_DOMAIN": "veertradersmorinda.in",
+    "PUBLIC_GOOGLE_SITE_VERIFICATION": "mXqPZ_0SOaX1YIeVfj8ah1w1cMUWqEtOk5w4ghHpNIU",
     "VEER_STORAGE": "supabase",
     "CONTACT_ENABLED": "yes",
   },
