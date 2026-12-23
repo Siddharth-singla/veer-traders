@@ -1286,7 +1286,6 @@ footer span:not(.logo span) {
     transform: translateY(-2px);
   }
   .lookup ul,
-  
   .desk [role="status"]:not(:empty) {
     animation: arrive 0.18s ease-out;
   }
@@ -1361,4 +1360,30 @@ footer span:not(.logo span) {
 .callback input[type="checkbox"] {
   width: 18px;
   height: 18px;
+}
+.shopAddress {
+  font-style: normal;
+  line-height: 1.6;
+  max-width: 40ch;
+}
+.shopHours {
+  font-weight: 650;
+  line-height: 1.7;
+}
+.privacyInfo {
+  grid-column: 1/-1;
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+.privacyInfo summary {
+  font-weight: 650;
+  cursor: pointer;
+  padding: 16px 0;
+}
+.privacyInfo p {
+  max-width: 75ch;
+  line-height: 1.65;
+}
+.privacyInfo a {
+  text-decoration: underline;
 }

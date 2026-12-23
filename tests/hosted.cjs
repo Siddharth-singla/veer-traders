@@ -3,7 +3,8 @@ const assert = require("node:assert/strict"),
   { chromium } = require("playwright-core");
 const host = process.argv[2];
 assert(
-  host === "https://veer-traders-review.veer-traders.workers.dev" ||
+  host === "https://veertradersmorinda.in" ||
+    host === "https://veer-traders-review.veer-traders.workers.dev" ||
     host === "https://veer-traders-morinda.veer-traders.workers.dev" ||
     /^https:\/\/(review--)?veer-traders-morinda\.netlify\.app$/.test(host),
 );
@@ -16,6 +17,12 @@ assert(
     p.on("pageerror", (e) => issues.push(e.name));
     // Browser request interception disables the HTTP cache, distorting repeat visits.
     p.on("request", (r) => {
+      if (
+        r.method() === "POST" &&
+        r.url() === host + "/api/metric?event=view" &&
+        !r.postData()
+      )
+        return;
       if (r.method() !== "GET" || !r.url().startsWith(host + "/"))
         issues.push("Unexpected request");
     });
@@ -32,20 +39,25 @@ assert(
     ]) {
       const r =
         path.startsWith("/api/") || path.endsWith(".xml")
-          ? await p.request.get(host + path)
+          ? await fetch(host + path, {
+              redirect: "manual",
+              signal: AbortSignal.timeout(30000),
+            })
           : await p.goto(host + path, {
               waitUntil: "load",
               timeout: 45000,
             });
-      console.log(path, r.status());
+      const status = typeof r.status === "function" ? r.status() : r.status;
+      console.log(path, status);
       assert.equal(
-        r.status(),
+        status,
         path === "/owner" ? 404 : path === "/api/owner" ? 401 : 200,
       );
       if (path === "/sitemap.xml") {
         assert(
           (await r.text()).includes(
-            (host.endsWith(".workers.dev")
+            (host.endsWith(".workers.dev") ||
+            host === "https://veertradersmorinda.in"
               ? host
               : "https://veer-traders-morinda.netlify.app") + "/products",
           ),

@@ -33,6 +33,8 @@ const context = {
   process: { env },
   exports: moduleExports,
   require: (n) => {
+    if (n === "@/lib/site-hosts")
+      return { trustedSite: (origin) => origin === env.SITE_URL };
     if (n === "@/lib/callback")
       return { contactEnabled: () => env.CONTACT_ENABLED === "yes" };
     if (n === "@/lib/remote")

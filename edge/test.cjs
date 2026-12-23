@@ -217,6 +217,37 @@ const mf = new Miniflare({
       assert(
         !(await (await get("/products")).text()).includes("Fixture" + width),
       );
+      await p.locator(".manageCategories summary").click();
+      await p
+        .getByLabel("Category to manage")
+        .selectOption({ label: "Category" + width });
+      const remove = p.getByRole("button", { name: "Remove category" });
+      assert(await remove.isDisabled());
+      await p.getByLabel("Category title").fill("Changed" + width);
+      await p
+        .locator(".manageCategories select[name=group]")
+        .selectOption("Kitchen");
+      await p.getByLabel("Category illustration").selectOption("toast");
+      p.once("dialog", (d) => d.accept());
+      await p.getByRole("button", { name: "Save category" }).click();
+      await p
+        .getByText("Changed" + width, { exact: true })
+        .filter({ visible: true })
+        .first()
+        .waitFor();
+      assert(
+        state.custom.some(
+          (c) =>
+            c.name === "Changed" + width &&
+            c.icon === "toast" &&
+            c.group === "Kitchen",
+        ),
+      );
+      assert(
+        await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
       await p.getByRole("button", { name: "Sign out" }).click();
       await p.waitForURL("**/sign-in");
       assert.equal(session, null);

@@ -1,6 +1,6 @@
 # Veer Traders · Morinda
 
-Netlify publishes the root Next.js app from main. Start every change from current main and merge it normally. Never deploy legacy/ or force-push an older branch. The archived source is excluded from TypeScript and Next.js tracing. See CLOUD.md for production operations. Run node tests/release.cjs before building.
+Cloudflare serves the production shop. See [CLOUDFLARE.md](CLOUDFLARE.md) for releases and domain checks. The Netlify fallback uses the root Next.js app. Start every change from current main and merge it normally. Never deploy legacy/ or force-push an older branch. The archived source is excluded from TypeScript and Next.js tracing. See CLOUD.md for production operations. Run node tests/release.cjs before building.
 
 ## Owner dashboard
 

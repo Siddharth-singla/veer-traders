@@ -4,7 +4,8 @@ import Image from "next/image";
 import { Plus, Search, Package, Store, LogOut } from "lucide-react";
 import { sections, choices, suggest } from "@/lib/illustrations";
 import Appliance from "../appliance";
-import { groups as defaults } from "@/lib/shop";
+import { allCategories } from "@/lib/categories";
+import CategoryManager from "./categories";
 import type { State, Brand, Item } from "@/lib/owner";
 function photo(p: Item, version: number) {
   return p.photo === "upload"
@@ -57,7 +58,7 @@ export default function Dashboard({ initial }: { initial: State }) {
     [clear, remove] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null),
     form = useRef<HTMLFormElement>(null);
-  const groups = [...defaults, ...(data.custom || [])];
+  const groups = allCategories(data);
   const [drafts, setDrafts] = useState<
     { name: string; group: string; icon: string }[]
   >([]);
@@ -174,8 +175,12 @@ export default function Dashboard({ initial }: { initial: State }) {
       filter("");
       pickBrand("");
       notify(
-        (product ? "Product" : "Brand") +
-          (payload.action === "delete" ? " removed." : " saved."),
+        payload.action === "category"
+          ? "Category saved."
+          : payload.action === "removeCategory"
+            ? "Category removed."
+            : (product ? "Product" : "Brand") +
+              (payload.action === "delete" ? " removed." : " saved."),
       );
       requestAnimationFrame(() =>
         document
@@ -227,6 +232,7 @@ export default function Dashboard({ initial }: { initial: State }) {
           Sign out
         </button>
       </div>
+      <CategoryManager data={data} send={send} busy={busy} />
       <div className="row tabs">
         <div>
           <button aria-pressed={product} onClick={() => change("product")}>

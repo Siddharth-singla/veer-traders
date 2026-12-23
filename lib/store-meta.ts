@@ -37,7 +37,7 @@ export function storeMetadata(path: string, { groups, products }: PublicData) {
             brands:
               "Explore brands by appliance category and ask Veer Traders in Morinda about a particular make or model.",
             contact:
-              "Call Veer Traders in Morinda on +91 98880 21903, ask about appliances on WhatsApp or get directions to the shop.",
+              "Visit Veer Traders on Kainaur Road near More Store in Morinda. Find opening hours, directions and WhatsApp enquiries or call +91 98880 21903.",
           } as Record<string, string>
         )[path],
     alternates: { canonical: "/" + path },
@@ -57,8 +57,12 @@ export function structuredData(
     url: origin,
     logo: origin + "/veer-traders.png",
     telephone: "+" + number,
+    openingHours: ["Mo-Sa 09:00-20:00", "Su 09:00-16:00"],
+    sameAs: ["https://www.instagram.com/veertraders.morinda/"],
     address: {
       "@type": "PostalAddress",
+      streetAddress: "Ward No. 7, Kainaur Road, near More Store, Prem Nagar",
+      postalCode: "140101",
       addressLocality: "Morinda",
       addressRegion: "Punjab",
       addressCountry: "IN",

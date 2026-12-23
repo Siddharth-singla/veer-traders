@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { sections, validIcon, suggest } from "./illustrations";
-import { groups } from "./shop";
+import { allCategories, links, equivalent } from "./categories";
 import type { State } from "./owner";
 const input = z.string().trim().min(1).max(100);
 const common = {
@@ -9,6 +9,24 @@ const common = {
   id: z.uuid().optional(),
 };
 export const action = z.discriminatedUnion("action", [
+  z.strictObject({
+    version: common.version,
+    action: z.literal("category"),
+    slug: input,
+    name: z
+      .string()
+      .trim()
+      .min(2)
+      .max(50)
+      .regex(/^[\p{L}\p{N}][\p{L}\p{M}\p{N} &()+.,/-]*$/u),
+    group: z.enum(sections),
+    icon: z.string().refine(validIcon),
+  }),
+  z.strictObject({
+    version: common.version,
+    action: z.literal("removeCategory"),
+    slug: input,
+  }),
   z.strictObject({
     action: z.literal("deleteEnquiry"),
     id: z.int().positive(),
@@ -76,7 +94,35 @@ export function change(
       "Another device changed the catalogue. Reload before editing.",
       409,
     );
-  const known = [...groups, ...(state.custom || [])];
+  const known = allCategories(state);
+  if (a.action === "category" || a.action === "removeCategory") {
+    const current = known.find((c) => c.slug === a.slug);
+    if (!current) return fail("Category not found.", 404);
+    const custom = state.custom?.find((c) => c.slug === a.slug);
+    if (a.action === "removeCategory") {
+      const { brands, models } = links(state, a.slug);
+      if (!custom || brands || models)
+        return fail("Only unused custom categories can be removed.", 409);
+      state.custom = state.custom?.filter((c) => c.slug !== a.slug);
+    } else {
+      const name = a.name.normalize("NFKC").replace(/\s+/g, " ").trim();
+      if (
+        known.some(
+          (c) => c.slug !== a.slug && equivalent(c.name) === equivalent(name),
+        )
+      )
+        return fail("Category already exists.");
+      const next = { name, group: a.group, icon: a.icon, slug: a.slug };
+      if (custom) Object.assign(custom, next);
+      else
+        state.overrides = [
+          ...(state.overrides || []).filter((c) => c.slug !== a.slug),
+          next,
+        ];
+    }
+    state.version++;
+    return { imageId };
+  }
   const valid = new Set(known.map((c) => c.slug));
   if (
     (a.action === "brand" && a.categories.some((k) => !valid.has(k))) ||
@@ -109,9 +155,7 @@ export function change(
       return fail("That brand already exists.");
     for (const entry of a.additions) {
       const name = entry.name.normalize("NFKC").replace(/\s+/g, " ").trim();
-      const normal = (s: string) =>
-        s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, "");
-      if (known.some((c) => normal(c.name) === normal(name)))
+      if (known.some((c) => equivalent(c.name) === equivalent(name)))
         return fail("This category already exists. Select it in the list.");
       if (known.length >= 200) return fail("Category limit reached.");
       const slug =

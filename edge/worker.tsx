@@ -7,10 +7,14 @@ import { loadStore, rpc } from "../lib/remote";
 import { owner, session } from "./owner";
 import { POST as contact } from "../app/api/contact/route";
 import { Buffer } from "node:buffer";
-const productionOrigin =
-  "https://veer-traders-morinda.veer-traders.workers.dev";
+import {
+  mainSite,
+  shopRedirect,
+  productionWorker,
+  trustedSite,
+} from "../lib/site-hosts";
 const isProduction = (origin: string) =>
-  origin === productionOrigin && process.env.SITE_URL === productionOrigin;
+  productionWorker() && origin === mainSite();
 const clean = (s: string) =>
   s
     .replaceAll("&", "&amp;")
@@ -21,8 +25,12 @@ async function serve(req: Request) {
   const u = new URL(req.url),
     path = u.pathname.slice(1),
     origin = u.origin;
-  if (origin !== process.env.SITE_URL)
+  const redirect = shopRedirect(u, req.method);
+  if (redirect) return Response.redirect(redirect, 301);
+  if (!trustedSite(origin))
     return new Response("Shop temporarily unavailable.", { status: 503 });
+  if (path === "products/cat-induction-motor-8f1fbeac")
+    return Response.redirect(origin + "/products/motors" + u.search, 301);
   if (path === "api/owner") return owner(req);
   if (path === "api/contact" && req.method === "POST") return contact(req);
   if (!["GET", "HEAD"].includes(req.method))
@@ -150,7 +158,31 @@ async function serve(req: Request) {
   );
 }
 export default {
-  async fetch(req: Request) {
+  async fetch(
+    req: Request,
+    env: {
+      SHOP_EVENTS?: { writeDataPoint: (point: { blobs: string[] }) => void };
+    },
+  ) {
+    const address = new URL(req.url);
+    if (address.pathname === "/api/metric") {
+      const event = address.searchParams.get("event") || "";
+      if (
+        !isProduction(address.origin) ||
+        req.method !== "POST" ||
+        req.headers.get("origin") !== address.origin ||
+        !["view", "whatsapp", "directions", "phone", "instagram"].includes(
+          event,
+        )
+      )
+        return new Response(null, { status: 400 });
+      if (!env.SHOP_EVENTS) return new Response(null, { status: 503 });
+      env.SHOP_EVENTS.writeDataPoint({ blobs: [event] });
+      return new Response(null, {
+        status: 204,
+        headers: { "Cache-Control": "no-store" },
+      });
+    }
     let res;
     try {
       res = await serve(req);
@@ -161,7 +193,8 @@ export default {
       );
     }
     const out = new Response(res.body, res);
-    out.headers.set("Cache-Control", "private,no-store");
+    // Keep the shop's own aggregate events without an injected browser beacon.
+    out.headers.set("Cache-Control", "private,no-store,no-transform");
     const url = new URL(req.url);
     if (
       !isProduction(url.origin) ||

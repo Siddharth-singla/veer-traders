@@ -11,15 +11,17 @@ const assert = require("node:assert/strict"),
       const errors = [];
       page.on("pageerror", (err) => errors.push(err.message));
       await page.goto(
-        "https://veer-traders-morinda.veer-traders.workers.dev/products",
+        process.argv.includes("--domain")
+          ? "https://veertradersmorinda.in/products"
+          : "https://veer-traders-morinda.veer-traders.workers.dev/products",
       );
       const icons = page.locator(".categoryCard svg.appliance");
       const data = await icons.evaluateAll((nodes) =>
         nodes.map((n) => [n.dataset.illustration, n.children.length]),
       );
       console.log(width, data.length, data.map((x) => x[0]).join(","));
-      assert(data.length >= 29 && data.every(([id, count]) => id && count > 2));
-      assert.equal(new Set(data.map((x) => x[0])).size, 29);
+      assert(data.length >= 28 && data.every(([id, count]) => id && count > 2));
+      assert.equal(new Set(data.map((x) => x[0])).size, 28);
       if (width === 1366)
         await page
           .locator(".categoryCard")
@@ -45,7 +47,7 @@ const assert = require("node:assert/strict"),
           "starter",
           "changeover",
           "pump",
-          "induction",
+          "motors",
           "battery",
         ],
       })) {

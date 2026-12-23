@@ -238,6 +238,7 @@ export async function POST(req: Request) {
             brands: state.brands,
             items: state.items,
             custom: state.custom,
+            overrides: state.overrides,
           }),
           state.version,
         );

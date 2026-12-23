@@ -11,5 +11,8 @@
     "VEER_STORAGE": "supabase",
     "CONTACT_ENABLED": "yes",
   },
+  "analytics_engine_datasets": [
+    { "binding": "SHOP_EVENTS", "dataset": "veer_store_events" },
+  ],
   "no_bundle": true,
 }

@@ -1,3 +1,4 @@
+import { trustedSite } from "../lib/site-hosts";
 import { rpc, validSession, invalidateStore } from "../lib/remote";
 import { action, change } from "../lib/changes";
 import { createHash, randomBytes } from "node:crypto";
@@ -59,7 +60,8 @@ export async function owner(req: Request) {
     return new Response(null, { status: logged ? 204 : 401 });
   if (
     req.method !== "POST" ||
-    req.headers.get("origin") !== process.env.SITE_URL
+    !trustedSite(new URL(req.url).origin) ||
+    req.headers.get("origin") !== new URL(req.url).origin
   )
     return fail("Use the shop’s own address.", 403);
   if (req.headers.get("content-type") !== "application/json" || !req.body)

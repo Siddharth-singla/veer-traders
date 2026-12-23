@@ -1,3 +1,4 @@
+import { trustedSite } from "@/lib/site-hosts";
 import { contactEnabled } from "@/lib/callback";
 import { rpc } from "@/lib/remote";
 import { z } from "zod";
@@ -21,7 +22,9 @@ export async function POST(req: Request) {
     !e.VEER_PUBLISHABLE_KEY
   )
     return error(503);
-  if (req.headers.get("origin") !== e.SITE_URL) return error(403);
+  const expected = e.EDGE_WORKER === "1" ? new URL(req.url).origin : e.SITE_URL;
+  if (!trustedSite(expected) || req.headers.get("origin") !== expected)
+    return error(403);
   if (req.headers.get("content-type") !== "application/json" || !req.body)
     return error(415);
   try {

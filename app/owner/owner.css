@@ -241,3 +241,21 @@
   min-height: 44px;
   max-width: 100%;
 }
+.desk .manageCategories {
+  border-block: 1px solid var(--line);
+  padding: 6px 0;
+  margin: 12px 0;
+}
+.desk .manageCategories summary {
+  cursor: pointer;
+  padding: 14px 0;
+  font-weight: 650;
+}
+.desk .manageCategories form {
+  max-width: 560px;
+  padding-bottom: 12px;
+}
+.desk .manageCategories select {
+  min-width: 0;
+  max-width: 100%;
+}

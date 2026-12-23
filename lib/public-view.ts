@@ -1,3 +1,4 @@
+import { baseCategories } from "./categories";
 import { groups } from "./shop";
 import type { Product } from "./catalog";
 export function publicView(state: import("./owner").State | null) {
@@ -24,7 +25,9 @@ export function publicView(state: import("./owner").State | null) {
         ? [
             {
               ...p,
-              icon: state.custom?.find((c) => c.slug === p.category)?.icon,
+              icon:
+                state.overrides?.find((c) => c.slug === p.category)?.icon ||
+                state.custom?.find((c) => c.slug === p.category)?.icon,
               brand,
               verified: true,
               photo:
@@ -37,7 +40,7 @@ export function publicView(state: import("./owner").State | null) {
     },
   );
   const categories = [
-    ...groups,
+    ...baseCategories(state),
     ...(state.custom || [])
       .filter(
         (c) =>

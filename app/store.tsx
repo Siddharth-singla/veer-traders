@@ -594,10 +594,29 @@ function Contact({ lang, form }: { lang: Locale; form: boolean }) {
           <br />
           Veer Traders
         </h1>
+        <address className="shopAddress">
+          Ward No. 7, Kainaur Road, near More Store, Prem Nagar, Morinda, Punjab
+          140101
+        </address>
+        <p className="shopHours">
+          {local(
+            lang,
+            "Monday–Saturday · 9 AM–8 PM",
+            "सोमवार–शनिवार · सुबह 9 से रात 8",
+            "ਸੋਮਵਾਰ–ਸ਼ਨੀਵਾਰ · ਸਵੇਰੇ 9 ਤੋਂ ਰਾਤ 8",
+          )}
+          <br />
+          {local(
+            lang,
+            "Sunday · 9 AM–4 PM",
+            "रविवार · सुबह 9 से शाम 4",
+            "ਐਤਵਾਰ · ਸਵੇਰੇ 9 ਤੋਂ ਸ਼ਾਮ 4",
+          )}
+        </p>
         <p>
           {local(
             lang,
-            "Call before you travel to confirm today’s hours and the shop entrance.",
+            "Visiting on a holiday? Call to confirm opening hours.",
             "आने से पहले समय और पता फोन पर पूछें।",
             "ਆਉਣ ਤੋਂ ਪਹਿਲਾਂ ਸਮਾਂ ਅਤੇ ਪਤਾ ਫੋਨ ਤੇ ਪੁੱਛੋ।",
           )}
@@ -621,6 +640,30 @@ function Contact({ lang, form }: { lang: Locale; form: boolean }) {
         <Enquiry lang={lang} subject="home appliances" question={question} />
       </div>
       {form && <Callback />}
+      <details className="privacyInfo">
+        <summary>How we use your information</summary>
+        <p>
+          When you request a call, Veer Traders saves your name, phone number,
+          message and any optional details in the shop’s Supabase database. The
+          shop also receives an email through Gmail. We use these details to
+          respond to your enquiry. Removing a dashboard entry does not remove
+          the email.
+        </p>
+        <p>
+          WhatsApp opens a draft. You choose whether to send it. Google Maps,
+          Instagram and WhatsApp handle visits under their own privacy policies.
+        </p>
+        <p>
+          We count page views and clicks on contact links without adding names,
+          search terms, messages or visitor identifiers to those counts.
+          Cloudflare serves the site. Your language and theme preferences stay
+          in this browser.
+        </p>
+        <p>
+          To request a correction or deletion, call{" "}
+          <a href="tel:+919888021903">+91 98880 21903</a>.
+        </p>
+      </details>
     </section>
   );
 }

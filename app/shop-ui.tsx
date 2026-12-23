@@ -520,7 +520,7 @@ export function Footer({ lang }: { lang: Locale }) {
     <footer>
       <div>
         <Logo />
-        <span>Retail appliance shop · Morinda, Punjab</span>
+        <span>Appliances · Kainaur Road, Morinda, Punjab</span>
         <Call lang={lang} full />
         <Directions lang={lang} />
         <a href="https://www.instagram.com/veertraders.morinda/">
