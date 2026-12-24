@@ -406,7 +406,7 @@ export function Hero({
         <p>
           {local(
             lang,
-            "From ceiling fans to refrigerators, ask our Morinda shop about models and prices before you visit.",
+            "Visit Veer Traders on Kainaur Road, near More Store in Morinda. Ask about appliance models, prices and stock before you visit.",
             "मॉडल और कीमत जानने के लिए मोरिंडा की हमारी दुकान से संपर्क करें।",
             "ਮਾਡਲ ਅਤੇ ਕੀਮਤ ਬਾਰੇ ਜਾਣਨ ਲਈ ਸਾਡੀ ਮੋਰਿੰਡਾ ਦੁਕਾਨ ਨਾਲ ਗੱਲ ਕਰੋ।",
           )}

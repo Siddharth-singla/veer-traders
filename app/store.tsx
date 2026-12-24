@@ -1,5 +1,6 @@
 "use client";
 import { sectionLabel } from "./category-label";
+import { comparisons } from "@/lib/shopping-guide";
 import { ShopLink as Link, ShopNavigation } from "./shop-navigation";
 import Image from "next/image";
 import { useState, useSyncExternalStore } from "react";
@@ -405,16 +406,22 @@ function Catalogue({
 }
 function Detail({
   lang,
+  groups,
   category: c,
   model: p,
   products,
 }: {
   lang: Locale;
+  groups: Category[];
   category: Category;
   model?: Product;
   products: Product[];
 }) {
   const [brand, choose] = useBrand(c.brands);
+  const guide = lang === "en" && comparisons.get(c.name.trim().toLowerCase());
+  const neighbours = groups.filter(
+    (other) => other.slug !== c.slug && other.group === c.group,
+  );
   const [photoState, changePhoto] = useState<"loading" | "ready" | "error">(
     "loading",
   );
@@ -577,6 +584,39 @@ function Detail({
         </div>
       </section>
       {!p && !!related.length && <Models rows={related} />}
+      {!p && (
+        <section className="shopGuide">
+          {guide && (
+            <div>
+              <h2>{guide[0]}</h2>
+              <p>{guide[1]}</p>
+            </div>
+          )}
+          <div>
+            <h2>{local(lang, "Explore more", "और देखें", "ਹੋਰ ਵੇਖੋ")}</h2>
+            <div className="guideLinks">
+              {neighbours.slice(0, 4).map((other) => (
+                <Link
+                  key={other.slug}
+                  prefetch={false}
+                  href={"/products/" + other.slug}
+                >
+                  {categoryName(other, lang)} <ArrowRight />
+                </Link>
+              ))}
+              <Link prefetch={false} href="/contact">
+                <MapPin />{" "}
+                {local(
+                  lang,
+                  "Shop hours & directions",
+                  "दुकान का समय और रास्ता",
+                  "ਦੁਕਾਨ ਦਾ ਸਮਾਂ ਤੇ ਰਸਤਾ",
+                )}
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
     </>
   );
 }
@@ -745,6 +785,7 @@ function View({ path, form, entries, offline, room, ...data }: StoreProps) {
             key={path}
             lang={lang}
             category={category}
+            groups={data.groups}
             model={model}
             products={data.products}
           />

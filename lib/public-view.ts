@@ -1,5 +1,6 @@
 import { baseCategories } from "./categories";
 import { groups } from "./shop";
+import { shoppingTip } from "./shopping-guide";
 import type { Product } from "./catalog";
 export function publicView(state: import("./owner").State | null) {
   if (!state)
@@ -51,7 +52,7 @@ export function publicView(state: import("./owner").State | null) {
         ...c,
         hi: c.name,
         pa: c.name,
-        tip: "Ask the shop about current models, prices and availability.",
+        tip: shoppingTip(c.name),
         brands: [] as string[],
       })),
   ].map((c) => ({

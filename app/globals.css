@@ -732,6 +732,39 @@ footer > div {
   width: 36px !important;
   height: 36px !important;
 }
+.shopGuide {
+  border-top: 1px solid var(--line);
+  padding-top: 28px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 24px 6%;
+}
+.shopGuide h2 {
+  font-size: 22px;
+  margin: 0 0 12px;
+}
+.shopGuide p {
+  max-width: 64ch;
+  margin: 0;
+}
+.guideLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.guideLinks a {
+  padding: 10px 14px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+.guideLinks a:hover,
+.guideLinks a:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
 .back {
   font-size: 15px;
   margin-bottom: 22px;

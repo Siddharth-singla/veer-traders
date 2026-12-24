@@ -163,7 +163,7 @@ const { chromium } = require("playwright-core"),
       );
       assert.equal(
         schema["@type"],
-        url === host + "/" ? "Store" : "BreadcrumbList",
+        url === host + "/" ? "ElectronicsStore" : "BreadcrumbList",
       );
       if (schema.itemListElement)
         assert.equal(schema.itemListElement.at(-1).item, url);

@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const host = "https://veer-traders-morinda.netlify.app";
+const host = "https://veertradersmorinda.in";
 (async () => {
   const read = async (path) => {
     const r = await fetch(host + path, {
@@ -28,8 +28,27 @@ const host = "https://veer-traders-morinda.netlify.app";
     );
     assert.equal(
       schema["@type"],
-      url.pathname === "/" ? "Store" : "BreadcrumbList",
+      url.pathname === "/" ? "ElectronicsStore" : "BreadcrumbList",
     );
+    if (url.pathname === "/") {
+      assert.equal(schema.telephone, "+919888021903");
+      assert(schema.hasMap.includes("query_place_id="));
+      assert.equal(schema.address.addressLocality, "Morinda");
+      assert(html.includes("near More Store"));
+    }
+    if (
+      url.pathname.startsWith("/products/") &&
+      html.includes('class="shopGuide"')
+    ) {
+      const guide = html.split('class="shopGuide"')[1].split("</section>")[0];
+      assert(guide.includes('href="/contact"'));
+      for (const [, target] of guide.matchAll(/href="([^"]+)"/g)) {
+        assert(
+          urls.some((x) => x.pathname === target && target !== url.pathname),
+          target,
+        );
+      }
+    }
     titles.add(html.match(/<title>([^<]+)<\/title>/)[1]);
     desc.add(html.match(/<meta name="description" content="([^"]+)"/)[1]);
   }

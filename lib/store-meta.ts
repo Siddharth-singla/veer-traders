@@ -11,29 +11,28 @@ export function storeMetadata(path: string, { groups, products }: PublicData) {
       : item?.name) ||
     (
       {
-        "": "Home appliances",
-        products: "Appliance catalogue",
-        brands: "Brand enquiries",
-        contact: "Contact & directions",
+        "": "Home appliance shop",
+        products: "Home appliances by category",
+        brands: "Appliance brands",
+        contact: "Shop hours & directions",
       } as Record<string, string>
     )[path];
   if (!title) return undefined;
   return {
-    title: title + " in Morinda, Punjab | Veer Traders",
+    title: path
+      ? title + " in Morinda, Punjab | Veer Traders"
+      : "Veer Traders | Home Appliance Shop in Morinda, Punjab",
     description: item
       ? "tip" in item
-        ? item.tip +
-          " Ask Veer Traders in Morinda about " +
-          item.name.toLowerCase() +
-          "."
+        ? `Ask Veer Traders in Morinda about ${item.name.toLowerCase()}${item.brands.length ? " from " + item.brands.slice(0, 3).join(", ") : ""}. Check models, prices and stock by WhatsApp or phone before visiting Kainaur Road.`
         : "Enquire about " +
           title +
           " at Veer Traders, Morinda. Confirm the model, current price and stock by phone or WhatsApp."
       : (
           {
-            "": "Browse home appliances at Veer Traders in Morinda, Punjab. Ask about refrigerators, air conditioners, fans and washing machines before visiting.",
+            "": "Visit Veer Traders on Kainaur Road near More Store, Morinda. Browse refrigerators, air conditioners and washing machines. Call or WhatsApp to check stock.",
             products:
-              "Find an appliance by category or brand at Veer Traders in Morinda. Compare listed models and ask the shop about current prices.",
+              "Find kitchen appliances, cooling, laundry and electronics by category or brand at Veer Traders in Morinda. Ask the shop about current prices.",
             brands:
               "Explore brands by appliance category and ask Veer Traders in Morinda about a particular make or model.",
             contact:
@@ -52,7 +51,10 @@ export function structuredData(
 ) {
   const schema = {
     "@context": "https://schema.org",
-    "@type": "Store",
+    "@type": "ElectronicsStore",
+    "@id": origin + "/#shop",
+    hasMap:
+      "https://www.google.com/maps/search/?api=1&query=Veer+Traders+Morinda&query_place_id=ChIJn6qqqq39DzkRRhw6hhmOf8M",
     name: "Veer Traders",
     url: origin,
     logo: origin + "/veer-traders.png",

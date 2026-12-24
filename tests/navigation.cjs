@@ -106,7 +106,7 @@ const baseline = process.argv.includes("--baseline");
                 .locator("script[type='application/ld+json']")
                 .first()
                 .textContent()
-            ).includes('"@type":"Store"'),
+            ).includes('"@type":"ElectronicsStore"'),
             path === "/",
           );
           assert.equal(await p.locator("#page-wait").count(), 0);
